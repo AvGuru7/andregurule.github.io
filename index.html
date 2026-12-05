@@ -94,18 +94,21 @@
   }
   .btn .arrow{transition:transform .15s ease;}
   .btn:hover .arrow{transform:translateX(4px);}
-  .btn-primary{background:var(--gold); color:#fff; border:2px solid var(--gold);
+  .btn-primary{background:var(--forest); color:var(--ivory); border:2px solid var(--forest);
     box-shadow:0 6px 20px rgba(0,0,0,0.45);}
-  .btn-primary:hover{background:var(--gold-dk); border-color:var(--gold-dk); transform:translateY(-2px);}
-  .btn-secondary{background:rgba(20,30,26,0.5); color:#fdfaf2; border:2px solid var(--gold-hi);
-    backdrop-filter:blur(3px); box-shadow:0 6px 20px rgba(0,0,0,0.4);}
-  .btn-secondary:hover{background:var(--gold); color:#fff; border-color:var(--gold); transform:translateY(-2px);}
+  .btn-primary:hover{background:#1f2e26; border-color:#1f2e26; transform:translateY(-2px);}
+  .btn-secondary{background:var(--ivory); color:var(--forest); border:2px solid var(--forest);
+    box-shadow:0 6px 20px rgba(0,0,0,0.4);}
+  .btn-secondary:hover{background:#fff; transform:translateY(-2px);}
 
   /* scroll hint under hero */
   #scroll-hint{
     position:fixed; left:0; right:0; bottom:16px; z-index:4; text-align:center;
-    font-size:clamp(10px,1.7vw,17px); letter-spacing:clamp(2px,0.6vw,5px); text-transform:uppercase; color:#111;
-    opacity:1; transition:opacity .5s ease; text-shadow:0 1px 3px rgba(255,255,255,0.35);
+    font-size:clamp(10px,1.7vw,17px); letter-spacing:clamp(2px,0.6vw,5px); text-transform:uppercase; color:#0b0b0b;
+    font-weight:700;
+    opacity:1; transition:opacity .5s ease;
+    /* white halo so bold black reads over the patterned courtyard */
+    text-shadow:0 0 6px rgba(255,255,255,0.85), 0 0 12px rgba(255,255,255,0.7), 0 1px 2px rgba(255,255,255,0.9);
     pointer-events:none;
   }
   #scroll-hint .chev{display:block; margin-top:6px; animation:bob 1.8s ease-in-out infinite;}
@@ -182,7 +185,9 @@
   #closing .cta-row{display:flex; justify-content:center; gap:clamp(12px,2vw,20px); flex-wrap:wrap;}
   footer{
     position:relative; z-index:3; text-align:center;
-    padding:26px 20px 34px; font-size:12px; letter-spacing:0.5px; color:var(--gold-hi); opacity:0.85;
+    padding:26px 20px 34px; font-size:13px; letter-spacing:0.5px;
+    color:#0b0b0b; font-weight:700; opacity:1;
+    text-shadow:0 0 6px rgba(255,255,255,0.85), 0 1px 2px rgba(255,255,255,0.9);
   }
 
   /* ───────────── MOBILE (simplified, smooth) ─────────────
@@ -233,7 +238,7 @@
 
     /* BUTTONS: locked at the bottom, above everything */
     #courtyard-cta{bottom:clamp(22px,5vh,40px); z-index:7; flex-direction:column; align-items:center;}
-    #courtyard-cta .btn-secondary{background:rgba(41,61,50,0.06); color:var(--forest); border-color:var(--gold-dk);}
+    #courtyard-cta .btn-secondary{background:var(--ivory); color:var(--forest); border-color:var(--forest);}
     .btn{width:100%; max-width:340px; justify-content:center;}
 
     /* SECTION CARDS slide up from the lower field and pass BEHIND the image.
@@ -304,7 +309,7 @@
       </div>
     </section>
 
-    <section class="section right" data-sx="50%" data-sy="50%" data-sw="20%" data-sh="28%" data-dim="0.70">
+    <section class="section right" data-sx="50%" data-sy="58%" data-sw="15%" data-sh="20%" data-dim="0.70">
       <div class="card">
         <div class="num">II</div>
         <div class="eyebrow">The Entrance</div>
@@ -313,7 +318,7 @@
       </div>
     </section>
 
-    <section class="section left" data-sx="63%" data-sy="55%" data-sw="26%" data-sh="30%" data-dim="0.70">
+    <section class="section left" data-sx="70%" data-sy="56%" data-sw="12%" data-sh="30%" data-dim="0.70">
       <div class="card">
         <div class="num">III</div>
         <div class="eyebrow">The Blueprint</div>
@@ -331,7 +336,7 @@
       </div>
     </section>
 
-    <section class="section right bottom" data-sx="50%" data-sy="20%" data-sw="44%" data-sh="20%" data-dim="0.70">
+    <section class="section right bottom" data-sx="50%" data-sy="22%" data-sw="46%" data-sh="14%" data-dim="0.70">
       <div class="card">
         <div class="num">V</div>
         <div class="eyebrow">The Living Structure</div>
@@ -340,7 +345,7 @@
       </div>
     </section>
 
-    <section class="section left" data-sx="73%" data-sy="52%" data-sw="22%" data-sh="32%" data-dim="0.70">
+    <section class="section left" data-sx="80%" data-sy="60%" data-sw="14%" data-sh="22%" data-dim="0.70">
       <div class="card">
         <div class="num">VI</div>
         <div class="eyebrow">The Unfinished Structure</div>
