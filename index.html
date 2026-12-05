@@ -206,22 +206,17 @@
       position:fixed; z-index:5;              /* ABOVE the scrolling sections */
       background-size:125% auto;              /* ~25% larger than full-fit; trims far sides only */
       background-position:center top;
+      background-repeat:no-repeat;
       filter:saturate(0.98);
+      /* The image dissolves at its OWN bottom edge via a mask, so the fade is
+         always tied to the real edge (no detached cream band). Below the fade
+         the backdrop is fully transparent, letting the body ivory — and the
+         cards scrolling behind the image — show through cleanly. */
+      -webkit-mask-image:linear-gradient(to bottom, #000 0%, #000 33%, transparent 41%);
+              mask-image:linear-gradient(to bottom, #000 0%, #000 33%, transparent 41%);
     }
-    /* Veil only feathers the image's lower edge into ivory, then goes fully
-       transparent so the cards below remain visible against the body ivory.
-       It sits just above the image so the feather covers the image edge, and
-       is pointer-transparent. Below ~40vh it is clear. */
-    #veil{
-      position:fixed; inset:0; z-index:6; pointer-events:none;
-      background:linear-gradient(to bottom,
-        rgba(10,14,12,0.05) 0%,
-        rgba(10,14,12,0.10) 26%,
-        rgba(245,240,230,0) 33%,
-        var(--ivory) 37%,
-        var(--ivory) 40%,
-        rgba(245,240,230,0) 42%);
-    }
+    /* Veil disabled on mobile: the image's own mask handles the blend now. */
+    #veil{display:none;}
     /* NAME + TITLE: just below the image band (~36vh) */
     #topbar{
       position:fixed; top:40vh; z-index:7; background:none; padding:0 18px;
@@ -257,7 +252,7 @@
        card is sticky so once it rises into the lower band it pins there (top
        offset keeps it clear of the image window at ~40vh) instead of sliding up
        behind the image. */
-    #closing{display:block; min-height:118vh; padding:0 18px 16vh;}
+    #closing{display:block; min-height:118vh; padding:0 18px 7vh;}
     #closing .inner{
       position:sticky; top:44vh;             /* pin just below the image window */
       max-width:560px; margin:0 auto;
