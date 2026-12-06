@@ -12,6 +12,7 @@
   :root{
     --ivory:#F5F0E6; --forest:#293D32; --charcoal:#51483D;
     --gold:#B68A4C; --gold-dk:#9c7338; --gold-hi:#d8b273;
+    --navy:#1b2a4a; --navy-dk:#132038;
   }
   *{box-sizing:border-box; margin:0; padding:0;}
   html{scroll-behavior:smooth;}
@@ -94,17 +95,17 @@
   }
   .btn .arrow{transition:transform .15s ease;}
   .btn:hover .arrow{transform:translateX(4px);}
-  .btn-primary{background:var(--forest); color:var(--ivory); border:2px solid var(--forest);
+  .btn-primary{background:var(--navy); color:var(--ivory); border:2px solid var(--navy);
     box-shadow:0 6px 20px rgba(0,0,0,0.45);}
-  .btn-primary:hover{background:#1f2e26; border-color:#1f2e26; transform:translateY(-2px);}
-  .btn-secondary{background:var(--ivory); color:var(--forest); border:2px solid var(--forest);
+  .btn-primary:hover{background:var(--navy-dk); border-color:var(--navy-dk); transform:translateY(-2px);}
+  .btn-secondary{background:var(--ivory); color:var(--navy); border:2px solid var(--navy);
     box-shadow:0 6px 20px rgba(0,0,0,0.4);}
   .btn-secondary:hover{background:#fff; transform:translateY(-2px);}
 
   /* scroll hint under hero */
   #scroll-hint{
     position:fixed; left:0; right:0; bottom:16px; z-index:4; text-align:center;
-    font-size:clamp(10px,1.7vw,17px); letter-spacing:clamp(2px,0.6vw,5px); text-transform:uppercase; color:#0b0b0b;
+    font-size:clamp(10px,1.7vw,17px); letter-spacing:clamp(2px,0.6vw,5px); text-transform:uppercase; color:var(--navy);
     font-weight:700;
     opacity:1; transition:opacity .5s ease;
     /* white halo so bold black reads over the patterned courtyard */
@@ -185,8 +186,8 @@
   #closing .cta-row{display:flex; justify-content:center; gap:clamp(12px,2vw,20px); flex-wrap:wrap;}
   footer{
     position:relative; z-index:3; text-align:center;
-    padding:26px 20px 34px; font-size:13px; letter-spacing:0.5px;
-    color:#0b0b0b; font-weight:700; opacity:1;
+    padding:26px 20px 34px; font-size:clamp(10px,1.7vw,17px); letter-spacing:0.5px;
+    color:var(--navy); font-weight:700; opacity:1;
     text-shadow:0 0 6px rgba(255,255,255,0.85), 0 1px 2px rgba(255,255,255,0.9);
   }
 
@@ -229,11 +230,11 @@
       text-shadow:none;}
 
     /* SCROLL HINT: just below the title line (user's red-line mark ~56vh) */
-    #scroll-hint{bottom:auto; top:56vh; z-index:7; color:var(--gold-dk); text-shadow:none; opacity:0.95;}
+    #scroll-hint{bottom:auto; top:56vh; z-index:7; color:var(--navy); text-shadow:none; opacity:0.95;}
 
     /* BUTTONS: locked at the bottom, above everything */
     #courtyard-cta{bottom:clamp(22px,5vh,40px); z-index:7; flex-direction:column; align-items:center;}
-    #courtyard-cta .btn-secondary{background:var(--ivory); color:var(--forest); border-color:var(--forest);}
+    #courtyard-cta .btn-secondary{background:var(--ivory); color:var(--navy); border-color:var(--navy);}
     .btn{width:100%; max-width:340px; justify-content:center;}
 
     /* SECTION CARDS slide up from the lower field and pass BEHIND the image.
