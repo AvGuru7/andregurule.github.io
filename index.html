@@ -63,7 +63,7 @@
   .hero-name{
     font-family:'Cormorant Garamond',Georgia,serif; font-weight:700;
     color:#fdfaf2;
-    font-size:clamp(34px,min(6vw,6.3vh),74px); line-height:1.0; letter-spacing:1px;
+    font-size:clamp(34px,min(6vw,7vh),74px); line-height:1.0; letter-spacing:1px;
     /* RAISED / embossed: light top bevel + dark drop so letters sit on the image */
     text-shadow:
       0 1px 0 rgba(255,255,255,0.55),
@@ -78,25 +78,24 @@
     text-transform:uppercase; margin-top:clamp(5px,0.9vh,12px);
     text-shadow:0 2px 10px rgba(10,16,24,0.7);
   }
-  /* tagline under the title (desktop). On phones it stays in #scroll-hint. */
-  .hero-tagline{
-    font-weight:700; color:#fdfaf2;
-    font-size:clamp(10px,1.1vw,14px); letter-spacing:clamp(2px,0.4vw,4px);
-    text-transform:uppercase; margin-top:clamp(5px,0.9vh,12px);
-    text-shadow:0 2px 10px rgba(10,16,24,0.8);
-    transition:opacity .5s ease;
+  .hint-text{display:none;}              /* phones only: tagline inside #scroll-hint */
+
+  /* TAGLINE (desktop): sits just below the opening screen, scrolls up ahead of the cards */
+  .tagline-row{
+    display:flex; justify-content:center; padding:9vh 20px 14vh;
   }
-  .hero-tagline.hidden{opacity:0;}
-  .hint-text{display:none;}
-  /* short desktop windows: title and tagline share one line so both clear the tree */
-  @media (min-width:901px) and (max-height:720px){
-    .hero-lines{display:flex; justify-content:center; align-items:baseline; gap:22px; margin-top:5px;}
-    .hero-title,.hero-tagline{margin-top:0; font-size:clamp(10px,1vw,13px); letter-spacing:2px;}
+  .tagline-row p{
+    font-weight:600; color:#fdfaf2; text-align:center;
+    font-size:clamp(14px,1.5vw,22px); letter-spacing:clamp(3px,0.5vw,7px); text-transform:uppercase;
+    padding:clamp(16px,2.4vh,24px) clamp(26px,3.4vw,52px);
+    background:rgba(14,20,18,0.55); backdrop-filter:blur(7px); -webkit-backdrop-filter:blur(7px);
+    border:1px solid rgba(216,178,115,0.4); border-radius:10px;
+    box-shadow:0 20px 50px rgba(0,0,0,0.35);
   }
 
   /* ───────────── COURTYARD BUTTONS (hero) ───────────── */
   #courtyard-cta{
-    position:fixed; left:0; right:0; z-index:4;
+    position:absolute; left:0; right:0; z-index:4;   /* scrolls away with the page, tagline follows */
     bottom:clamp(6px,1.6vh,18px);          /* on the paving, below the book */
     display:flex; justify-content:center; gap:64px; flex-wrap:wrap;   /* the scroll arrow sits in the gap */
     padding:0 20px; transition:opacity .5s ease, transform .5s ease;
@@ -122,7 +121,7 @@
 
   /* scroll hint under hero */
   #scroll-hint{
-    position:fixed; left:0; right:0; z-index:4; text-align:center;
+    position:absolute; left:0; right:0; z-index:4; text-align:center;
     bottom:calc(clamp(6px,1.6vh,18px) + clamp(36px,5.2vh,50px) / 2 - 14px);   /* level with the buttons */
     font-size:clamp(10px,1.7vw,17px); letter-spacing:clamp(2px,0.6vw,5px); text-transform:uppercase; color:var(--navy);
     font-weight:700;
@@ -256,13 +255,13 @@
       text-shadow:none;}
 
     /* SCROLL HINT: just below the title line (user's red-line mark ~56vh) */
-    .hero-tagline{display:none;}
+    .tagline-row{display:none;}
     .hint-text{display:inline;}
     #scroll-hint .chev{height:auto; line-height:normal; font-size:inherit; margin-top:6px;}
-    #scroll-hint{bottom:auto; top:56vh; z-index:7; color:var(--navy); text-shadow:none; opacity:0.95;}
+    #scroll-hint{position:fixed; bottom:auto; top:56vh; z-index:7; color:var(--navy); text-shadow:none; opacity:0.95;}
 
     /* BUTTONS: locked at the bottom, above everything */
-    #courtyard-cta{bottom:clamp(22px,5vh,40px); z-index:7; flex-direction:column; align-items:center; gap:clamp(12px,2vw,20px);}
+    #courtyard-cta{position:fixed; bottom:clamp(22px,5vh,40px); z-index:7; flex-direction:column; align-items:center; gap:clamp(12px,2vw,20px);}
     #courtyard-cta .btn{height:auto; padding-top:clamp(14px,1.8vh,18px); padding-bottom:clamp(14px,1.8vh,18px);}
     #courtyard-cta .btn-secondary{background:var(--ivory); color:var(--navy); border-color:var(--navy);}
     .btn{width:100%; max-width:340px; justify-content:center;}
@@ -322,7 +321,7 @@
     .hero-title{font-size:clamp(10px,1.8vw,14px); color:var(--gold-dk); text-shadow:none;}
 
     /* hint flows as a normal centered line */
-    .hero-tagline{display:none;}
+    .tagline-row{display:none;}
     .hint-text{display:inline;}
     #scroll-hint .chev{height:auto; line-height:normal; font-size:inherit; margin-top:6px;}
     #scroll-hint{position:static; top:auto; bottom:auto; z-index:auto;
@@ -371,10 +370,7 @@
 
   <div id="topbar">
     <div class="hero-name">Andre Gurule</div>
-    <div class="hero-lines">
-      <div class="hero-title">Learning &amp; Development Strategist</div>
-      <div class="hero-tagline" id="hero-tagline">The Architecture of Human Potential</div>
-    </div>
+    <div class="hero-title">Learning &amp; Development Strategist</div>
   </div>
 
   <div id="courtyard-cta">
@@ -392,6 +388,8 @@
        window), so each highlight stays on its subject at any window size. -->
   <main>
     <div class="spacer" aria-hidden="true"></div>
+
+    <div class="tagline-row" id="tagline"><p>The Architecture of Human Potential</p></div>
 
     <section class="section left bottom" data-sx="50" data-sy="83" data-sw="56" data-sh="17" data-dim="0.70">
       <div class="card">
@@ -518,13 +516,15 @@
     // Hero elements fade once the user scrolls in; the dim only begins
     // after we've left the opening view, so load is never darkened.
     const topbar = document.getElementById('topbar');
-    const tagline = document.getElementById('hero-tagline');
+    const tagline = document.getElementById('tagline');
     function onScroll(){
       const y = window.scrollY;
       const inHero = y < window.innerHeight * 0.5;
       cta.classList.toggle('hidden', y > window.innerHeight * 0.35);
       hint.classList.toggle('hidden', y > window.innerHeight * 0.12);
-      tagline.classList.toggle('hidden', y > window.innerHeight * 0.35);
+      // Fade the tagline out before it reaches the pinned name and title.
+      const t = tagline.firstElementChild.getBoundingClientRect().top / window.innerHeight;
+      tagline.style.opacity = Math.max(0, Math.min(1, (t - 0.16) / 0.12));
       // On mobile, the name/title sit below the image in the content band, so
       // fade them out once the section cards start coming up.
       if(isMobile){ topbar.classList.toggle('hidden', y > window.innerHeight * 0.30); }
