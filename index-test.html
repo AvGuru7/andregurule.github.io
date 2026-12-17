@@ -46,7 +46,7 @@
 
   /* ───────── LAYER 2: TEXT PLATE ───────── */
   #platebay{position:absolute; top:0; bottom:0; right:0; overflow:hidden;}
-  .phone #platebay{left:0 !important; overflow:visible; z-index:3; pointer-events:none;}
+  .phone #platebay{left:0 !important; overflow:visible; z-index:10; pointer-events:none;}
   .plate{
     position:absolute; color:var(--charcoal); background:linear-gradient(160deg,#fbf7ee,#efe6d4);
     border:clamp(5px,.55vw,9px) solid #8d6637; border-radius:8px;
@@ -129,19 +129,18 @@
   /* ───────── PHONES ───────── */
   .phone #topbar{padding:3vw 10px 3vw;}
   .phone .hero-name{font-size:min(9vw,60px);} .phone .hero-title{font-size:min(2.8vw,18px); letter-spacing:.5vw; margin-top:1.2vw; font-weight:600;}
-  .phone #cta{flex-direction:column; align-items:center; gap:8px; bottom:0; padding:10px 18px max(12px,env(safe-area-inset-bottom)); background:linear-gradient(#16233a,#0d1522); border-top:3px solid #8d6637;}
-  .phone .btn{width:100%; max-width:420px; height:42px; font-size:13px;}
+  .phone #cta{flex-direction:column; align-items:center; justify-content:center; gap:10px; bottom:0; padding:10px 18px max(12px,env(safe-area-inset-bottom)); background:linear-gradient(#16233a,#0d1522); border-top:3px solid #8d6637;}
+  .phone .btn{width:100%; max-width:420px; height:45px; font-size:13px;}
   .phone #chev{display:none;}
-  .phone #phone-intro{position:absolute; left:0; right:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; background:var(--ivory); color:var(--navy); will-change:transform,opacity;}
+  .phone #phone-intro{position:absolute; left:0; right:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; background:var(--ivory); color:var(--navy); z-index:9;}   /* always in place, so the picture keeps its frame */
   #phone-intro b{font-size:min(2.8vw,18px); letter-spacing:.45vw; text-transform:uppercase; white-space:nowrap;}
-  #phone-intro svg{height:clamp(30px,7vh,56px); animation:bob 1.8s ease-in-out infinite;}
-  .phone .plate{padding:18px 20px; transform-origin:50% 100%; display:flex; flex-direction:column; justify-content:center; z-index:3;}
+  .phone .plate{padding:20px 26px; transform-origin:50% 100%; display:flex; flex-direction:column; justify-content:center; z-index:3;}
   .phone .plate .eyebrow{margin-bottom:6px; font-size:11px;} .phone .plate h2{font-size:clamp(23px,7vw,40px); margin-bottom:8px;}
   .phone .plate p{font-size:clamp(13px,3.6vw,18px); line-height:1.45;}
   .short .plate{padding:15px 30px;} .short .plate h2{font-size:24px; margin-bottom:6px;} .short .plate .eyebrow{margin-bottom:5px; font-size:10px;} .short .plate p{font-size:13px; line-height:1.4;}
   .short #cta{gap:40px;} .short .hero-title{font-size:10px; letter-spacing:3px;} .short .btn{width:250px; font-size:11px;}
 
-  @media (prefers-reduced-motion:reduce){ #chev svg,#phone-intro svg,.idle,.quiver{animation:none !important;} }
+  @media (prefers-reduced-motion:reduce){ #chev svg,.idle,.quiver{animation:none !important;} }
 </style>
 </head>
 <body>
@@ -158,7 +157,7 @@
   </section></div>
 
   <div id="phone-intro" aria-hidden="true"><b>The Architecture of Human Potential</b>
-    <svg viewBox="0 0 36 68"><path d="M12 0h12v33h12L18 68 0 33h12z" fill="currentColor"/></svg></div>
+</div>
 
   <!-- KNOWLEDGE -->
   <div class="kn" id="dim"></div>
@@ -317,9 +316,10 @@
     W=innerWidth; H=$('probe').offsetHeight||innerHeight;
     phone = W<=820 && H>W; moves = phone?MOVES.phone:MOVES.desktop;
     root.classList.toggle('phone',phone); root.classList.toggle('short',!phone&&H<520);
-    const ctaH = phone ? $('cta').offsetHeight : 0;
+    $('cta').style.height=''; let ctaH = phone ? $('cta').offsetHeight : 0;
     let aw,ah,ox,oy,ph;                                   // artwork size + offset, panel height
-    if(phone){ ah=Math.min(W*1.013, H-ctaH-110); aw=ah*ART_RATIO; if(aw<W){aw=W;ah=aw/ART_RATIO;} ox=(W-aw)/2; oy=0; ph=Math.round(ah); }
+    if(phone){ ah=Math.min(W*1.013, H-ctaH-64); aw=ah*ART_RATIO; if(aw<W){aw=W;ah=aw/ART_RATIO;} ox=(W-aw)/2; oy=0; ph=Math.round(ah);
+      const cream=Math.max(64,Math.min(170,(H-ph-ctaH)*.62)); ctaH=Math.round(H-ph-cream); $('cta').style.height=ctaH+'px'; }   // cream strip, then the buttons
     else { aw=Math.max(W,H*ART_RATIO); ah=aw/ART_RATIO; ox=(W-aw)/2; oy=-(ah-H)*ART_POS_Y; ph=$('stage').offsetHeight; }
     const xl=Math.round(ox+CUT_LEFT*aw), xr=Math.round(ox+CUT_RIGHT*aw);
     [[$('whole'),0,W],[doorL,0,xl],[tower,xl,xr],[doorR,xr,W]].forEach(([el,a,b])=>{
@@ -349,11 +349,8 @@
     }
 
     if(phone){
-      const floor=H-ctaH-10, need=Math.min(W*.62,300);
-      const h=Math.min(need,floor-Math.round(ph*.79)), y=floor-ph>h+20 ? Math.round(ph+(floor-ph-h)/2+4) : floor-h;
-      plate.style.cssText=`left:12px; right:12px; top:${y}px; height:${h}px;`;
-      if(floor-ph>h+60){ const m=W/34, a=addGear(W*.16,floor-m*3,15,m,'bronze'); mesh(a,-20,9,'steel'); const b=addGear(W*.86,ph+m*4,14,m,'brass'); mesh(b,160,10,'bronze'); }
-      intro.style.top=ph+'px'; intro.style.height=(H-ctaH-ph+4)+'px'; plate.dataset.slide=0;
+      plate.style.cssText='left:12px; right:12px;'; plate.style.top=(H-ctaH-10-plate.offsetHeight)+'px';
+      intro.style.top=ph+'px'; intro.style.height=(H-ctaH-ph+1)+'px'; plate.dataset.slide=0;
     } else {
       const gap=Math.max(26,rb*.085), w=Math.min(520,rb-gap-Math.max(26,rb*.11));
       bayBox.style.left=xr+'px'; plate.style.cssText=`left:${gap}px; width:${w}px;`;
@@ -367,17 +364,17 @@
     const deck=oy+.774*ah, thick=.111*ah, grow=phone?1.12:1.10, bh=thick*grow;
     [$('cavity'),$('book')].forEach(e=>{ e.style.left=ox+'px'; e.style.top=oy+'px'; e.style.width=aw+'px'; e.style.height=ah+'px'; e.style.transformOrigin='50% 77.4%'; });
     let top, lift, w;
-    if(phone){ const floor=H-ctaH-6, h=Math.min(W*.62,300); lift=0; w=W-24; top=Math.min(floor-bh, ah*.80+h); plateK.style.height=Math.min(h,top-ah*.42)+'px'; }
+    if(phone){ lift=0; w=W-24; plateK.style.height='auto'; top=ah-bh*1.02-2; }      // book stops at the edge of the pavers
     else { const btn=$('cta').querySelector('.btn').getBoundingClientRect().top; plateK.style.height='auto'; w=Math.min(660,W*.44);
       const room=oy+.2125*ah-document.querySelector('.hero-title').getBoundingClientRect().bottom+2;   // keep the tree out of the title
       top=btn+6-bh; lift=Math.max(0,Math.min(H*.07, deck+H*.06-top, room)); top=Math.max(top, deck-lift+H*.045); }
     plateK.style.width=w+'px'; plateK.style.left=(W-w)/2+'px';
     const ph=plateK.offsetHeight, clip=top+bh*.35; $('bayK').style.height=clip+'px'; plateK.style.top=(top+4-ph)+'px';
-    const rw=Math.max(9,W*.012), xs=phone?[.28,.72]:[.16,.25,.75,.84]; $('thrust').innerHTML=xs.map(f=>{ const x=ox+f*aw; return `<div class="ram" style="left:${x-rw/2}px;width:${rw}px;height:10px"></div><div class="collar" style="left:${x-rw}px;width:${rw*2}px;height:${rw*.9}px"></div>`; }).join('');
+    const rw=Math.max(9,W*.012), xs=phone?[.28,.72]:[.25,.75]; $('thrust').innerHTML=xs.map(f=>{ const x=ox+f*aw; return `<div class="ram" style="left:${x-rw/2}px;width:${rw}px;height:10px"></div><div class="collar" style="left:${x-rw}px;width:${rw*2}px;height:${rw*.9}px"></div>`; }).join('');
     K={deck,top,lift,grow,slide:clip-(top+4-ph)+6,rw};
   }
   function poseBook(p){                        // p: 0 = closed, 1 = drawer fully open
-    const on=p>0, d=ease(Math.min(1,p/.72)), pg=ease(Math.max(0,Math.min(1,(p-.42)/.58)));
+    const on=p>0, d=(1-Math.cos(Math.PI*Math.min(1,p/.72)))/2, pg=ease(Math.max(0,Math.min(1,(p-.42)/.58)));
     document.querySelectorAll('.kn').forEach(e=>e.classList.toggle('on',on));
     const up=-K.lift*d, y=K.deck+(K.top-K.deck)*d;
     $('whole').style.transform=$('cavity').style.transform=`translateY(${up}px)`;
@@ -416,7 +413,7 @@
     tower.style.transform=`scale(${1+tw*.045})`;
     tower.children[0].style.opacity=Math.min(1,Math.max(dl,dr)*5); tower.children[2].style.opacity=tw*.6;
     turnGears((g+bk*.5)*TAU*.55); spins.forEach(q=>q.el.style.transform=`rotate(${q.from+(q.to-q.from)*g}deg)`); rods.forEach((r,i)=>{ const d=phone?(i?dr:dl):(i<2?dl:dr); r.el.style.transform=`translateX(${r.travel*d}px)`; });
-    if(phone){ plate.style.transform=`perspective(1500px) rotateX(${(1-pl)*-92}deg)`; plate.style.visibility=pl>0?'visible':'hidden'; intro.style.opacity=t>=1?0:Math.max(0,1-t*2.5); }
+    if(phone){ plate.style.transform=`perspective(1500px) rotateX(${(1-pl)*-92}deg)`; plate.style.visibility=pl>0?'visible':'hidden'; }
     else { plate.style.visibility='visible'; plate.style.transform=`translateX(${-(1-pl)*plate.dataset.slide}px)`; }
   }
   function tick(now){
@@ -434,17 +431,22 @@
     if(calm.matches){ t=n; pose(t); } else if(!raf){ last=performance.now(); raf=requestAnimationFrame(tick); }
   }
   /* ═════════ INPUT: one scroll = one section ═════════ */
-  let restAt=0, wheelAt=-999, wheelSize=0, wheelDir=0;
+  let restAt=0, wheelAt=-999, gestDir=0, spent=false, sum=0, back=0, low=0;
   const step=d=>{ if(!raf) go(goal+d); };                     // ignored while the machine is moving
   addEventListener('wheel',e=>{
     if(e.ctrlKey) return; e.preventDefault();
-    const now=performance.now(), size=Math.abs(e.deltaY)*(e.deltaMode?30:1), dir=Math.sign(e.deltaY);
-    // Trackpads keep coasting after your fingers lift. Anything that arrives while the machine is
-    // moving, or that trails on from it without a pause, belongs to the scroll that started it.
-    const pause = now-wheelAt>260, push = size>wheelSize*1.8+12 && now-restAt>120, turn = dir!==wheelDir && size>12;
-    wheelAt=now; wheelSize=size; wheelDir=dir;
-    if(raf||size<4) return;
-    if(pause||push||turn) step(dir);
+    const now=performance.now(), unit=e.deltaMode?30:1, size=Math.abs(e.deltaY)*unit, dir=Math.sign(e.deltaY), gap=now-wheelAt;
+    if(!ready || !dir || Math.abs(e.deltaX)>Math.abs(e.deltaY)) return;
+    wheelAt=now;
+    const fresh=()=>{ spent=false; sum=0; back=0; gestDir=dir; };
+    // One gesture = one section. Trackpads start with tiny movements and keep coasting after your
+    // fingers lift, so a gesture acts at once and is then "spent" until a pause, a turn or a new push.
+    if(gap>220) fresh();
+    else if(dir!==gestDir){ back+=size; if(back>8||!spent) fresh(); }
+    else { back=0; if(spent){ low=Math.min(low,size); if(!raf && now-restAt>120 && gap<60 && size>low*2.5+15) fresh(); } }
+    if(raf){ spent=true; low=size; return; }
+    if(spent) return;
+    sum+=size; if(sum>=3){ spent=true; low=size; step(dir); }
   },{passive:false});
   let y0=null, x0=0;
   addEventListener('touchstart',e=>{ y0 = e.touches.length===1 && !(visualViewport&&visualViewport.scale>1.05) ? e.touches[0].clientY : null; x0=e.touches[0].clientX; },{passive:true});
