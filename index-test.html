@@ -36,6 +36,11 @@
   #machine svg{position:absolute; overflow:visible;}
   .gear{will-change:transform;}
   .rod{will-change:transform;}
+  /* small signs of life: dark gears keep turning and needles quiver while a panel is open */
+  .idle{transform:rotate(var(--a)); animation:idle linear infinite paused;} .open .idle{animation-play-state:running;}
+  @keyframes idle{from{transform:rotate(var(--a));} to{transform:rotate(calc(var(--a) + var(--turn)));}}
+  .open .quiver{animation:quiver 2.6s ease-in-out infinite;}
+  @keyframes quiver{0%,100%{transform:rotate(0)} 20%{transform:rotate(5deg)} 35%{transform:rotate(1deg)} 55%{transform:rotate(7deg)} 80%{transform:rotate(-3deg)}}
 
   /* ───────── LAYER 2: TEXT PLATE ───────── */
   #platebay{position:absolute; top:0; bottom:0; right:0; overflow:hidden;}
@@ -106,7 +111,7 @@
   .short #plate{padding:16px 22px;} .short #plate h2{font-size:24px; margin-bottom:6px;} .short #plate .eyebrow{margin-bottom:5px; font-size:10px;} .short #plate p{font-size:13px; line-height:1.4;}
   .short #cta{gap:40px;} .short .hero-title{font-size:10px; letter-spacing:3px;} .short .btn{width:250px; font-size:11px;}
 
-  @media (prefers-reduced-motion:reduce){ #chev svg,#phone-intro svg{animation:none;} }
+  @media (prefers-reduced-motion:reduce){ #chev svg,#phone-intro svg,.idle,.quiver{animation:none !important;} }
 </style>
 </head>
 <body>
@@ -188,23 +193,57 @@
     gears.forEach(g=>{ g.a = g.parent ? g.phi+Math.PI+Math.PI/g.z-(g.parent.a-g.phi)*g.parent.z/g.z : a*(g.dir||1);
       g.el.style.transform=`rotate(${g.a}rad)`; });
   }
-  // Deep background: small dark gray gears, each meshed to a neighbor, filling the wall
-  function ironField(xl,xr){
-    let seed=11; const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
-    const m=phone?4.2:Math.max(5,Math.min(W/250,8)), max=phone?20:46;
-    const sizes=[8,9,10,12,14,18];
-    // pipes behind the gears
-    (phone?[.13,.36,.55]:[.30,.55,.72]).forEach((f,i)=>{ const t=m*3.2, y=H*f;
-      svg(W,t*1.5,0,y,`<rect y="${t*.25}" width="${W}" height="${t}" fill="#27303b"/><rect y="${t*.42}" width="${W}" height="${t*.16}" fill="#4a5461"/>${Array.from({length:Math.ceil(W/(m*38))+1},(_,k)=>`<rect x="${(k+.3*i)*m*38}" width="${m*2.2}" height="${t*1.5}" rx="2" fill="#39434f" stroke="#171c24"/>`).join('')}`); });
-    [[0,xl,xl*.5],[xr,W,(xr+W)/2]].forEach(([x0,x1,start],side)=>{       // one gear train per side
-      const root=addGear(start,H*.45,18,m,'iron'), list=[root]; root.dir=side?-.5:.5;
-      for(let n=0;n<5000&&list.length<max;n++){
-        const par=list[Math.floor(rnd()*list.length)], z=sizes[Math.floor(rnd()*sizes.length)], a=rnd()*TAU, rr=z*m/2, d=par.r+rr, x=par.cx+d*Math.cos(a), y=par.cy+d*Math.sin(a);
-        if(x<x0-rr*.5||x>x1+rr*.5||y<H*.02||y>H+rr*.4) continue;
-        if(list.some(g=>g!==par&&Math.hypot(g.cx-x,g.cy-y)<g.r+rr+m*2.3)) continue;
-        list.push(mesh(par,a*180/Math.PI,z,'iron'));
-      }
-    });
+  /* ───── Deep background: muted pipes, gauges, boilers and a few dark gears ───── */
+  const COPPER=['#120e0c','#33271f','#523e32','#6f5646','#8a6f5b'], STEEL=['#0d1117','#252c36','#38424e','#4c5865','#667382'];
+  let spins=[];
+  // A pipe is the same line drawn five times, thinner and lighter each time, so bends shade correctly
+  function pipe(pts,w,c){
+    const R=w*1.25; let d=`M${pts[0]}`;
+    for(let i=1;i<pts.length-1;i++){ const [a,b,e]=[pts[i-1],pts[i],pts[i+1]], to=(p,q)=>{ const L=Math.hypot(q[0]-p[0],q[1]-p[1]), k=Math.min(R,L/2)/L; return [p[0]+(q[0]-p[0])*k,p[1]+(q[1]-p[1])*k]; };
+      d+=`L${to(b,a)}Q${b} ${to(b,e)}`; }
+    d+=`L${pts[pts.length-1]}`;
+    let o=[1.14,1,.72,.42,.14].map((k,i)=>`<path d="${d}" fill="none" stroke="${c[i]}" stroke-width="${w*k}"/>`).join('');
+    for(let i=1;i<pts.length;i++){ const [x0,y0]=pts[i-1],[x1,y1]=pts[i], L=Math.hypot(x1-x0,y1-y0); if(L<w*4) continue;
+      const ux=(x1-x0)/L, uy=(y1-y0)/L;
+      [i>1?R+w*.35:null, i<pts.length-1?L-R-w*.35:null].forEach(t=>{ if(t!==null) o+=flange(x0+ux*t,y0+uy*t,w,Math.abs(ux)>.5,c); }); }
+    return o;
+  }
+  function flange(x,y,w,horiz,c){ const a=w*.42,b=w*1.55, W1=horiz?a:b, H1=horiz?b:a, g=horiz?'x2="0" y2="1"':'x2="1" y2="0"', id='f'+(uid++);
+    return `<linearGradient id="${id}" ${g}><stop stop-color="${c[1]}"/><stop offset=".4" stop-color="${c[4]}"/><stop offset="1" stop-color="${c[0]}"/></linearGradient><rect x="${x-W1/2}" y="${y-H1/2}" width="${W1}" height="${H1}" rx="${a*.2}" fill="url(#${id})" stroke="${c[0]}"/>`; }
+  function boiler(x,y,w,h){ const id='b'+(uid++), band=k=>`<rect x="${x-w*.03}" y="${y+h*k}" width="${w*1.06}" height="${w*.11}" fill="#4f3d31" stroke="#15100d"/>`+[.1,.37,.63,.9].map(t=>`<circle cx="${x+w*t}" cy="${y+h*k+w*.055}" r="${w*.022}" fill="#8a6f5b"/>`).join('');
+    return `<linearGradient id="${id}" x2="1"><stop stop-color="#141920"/><stop offset=".3" stop-color="#4a5461"/><stop offset=".45" stop-color="#5b6673"/><stop offset="1" stop-color="#10141a"/></linearGradient>
+      <path d="M${x} ${y+h}V${y+w*.42}Q${x} ${y} ${x+w/2} ${y}T${x+w} ${y+w*.42}V${y+h}Z" fill="url(#${id})" stroke="#0b0e13" stroke-width="2"/>${band(.36)}${band(.7)}`; }
+  function spinner(x,y,r,html,from,to,cls){ spins.push({el:svg(r*2,r*2,x-r,y-r,html,cls),from,to}); }
+  function gauge(x,y,r,from,to){ let t=''; for(let k=0;k<11;k++){ const a=(-220+k*26)*Math.PI/180, q=k%5?.72:.64; t+=`M${r+r*.8*Math.cos(a)} ${r+r*.8*Math.sin(a)}L${r+r*q*Math.cos(a)} ${r+r*q*Math.sin(a)}`; }
+    const id='u'+(uid++);
+    svg(r*2,r*2,x-r,y-r,`<linearGradient id="${id}" x2="1" y2="1"><stop stop-color="#8a6f5b"/><stop offset="1" stop-color="#2a1f18"/></linearGradient><circle cx="${r}" cy="${r}" r="${r*.97}" fill="url(#${id})" stroke="#0f0c0a"/><circle cx="${r}" cy="${r}" r="${r*.84}" fill="#8f8a7c"/><circle cx="${r}" cy="${r}" r="${r*.84}" fill="none" stroke="#2a1f18" stroke-width="${r*.05}"/><path d="${t}" stroke="#2b2722" stroke-width="${r*.05}"/>`);
+    spinner(x,y,r,`<g class="quiver" style="transform-origin:${r}px ${r}px"><path d="M${r-r*.06} ${r+r*.2}L${r} ${r-r*.68}L${r+r*.06} ${r+r*.2}Z" fill="#6b2a1d"/></g><circle cx="${r}" cy="${r}" r="${r*.11}" fill="#2a1f18"/>`,from,to);
+  }
+  function valve(x,y,r){ spinner(x,y,r,`<g fill="none" stroke="#1a100d" stroke-width="${r*.26}"><circle cx="${r}" cy="${r}" r="${r*.8}"/></g><g fill="none" stroke="#6a3b30" stroke-width="${r*.18}"><circle cx="${r}" cy="${r}" r="${r*.8}"/>${[0,60,120].map(a=>`<path d="M${r-r*.78*Math.cos(a*Math.PI/180)} ${r-r*.78*Math.sin(a*Math.PI/180)}L${r+r*.78*Math.cos(a*Math.PI/180)} ${r+r*.78*Math.sin(a*Math.PI/180)}"/>`).join('')}</g><circle cx="${r}" cy="${r}" r="${r*.22}" fill="#4c5865" stroke="#11161d"/>`,0,300); }
+  // Two dark gears that keep turning slowly while a panel is open
+  function idlePair(x,y,m,z1,z2,phi){
+    const a=addGear(x,y,z1,m,'iron'), b=mesh(a,phi,z2,'iron'), t=phi*Math.PI/180; gears.splice(gears.indexOf(a),2);
+    [[a,0,1],[b,t+Math.PI+Math.PI/z2+t*z1/z2,-1]].forEach(([g,a0,dir])=>{ g.el.classList.add('idle'); g.el.style.setProperty('--a',a0+'rad'); g.el.style.setProperty('--turn',dir+'turn'); g.el.style.animationDuration=g.z*1.5+'s'; });
+  }
+  function works(x0,x1,side,hgt,U){
+    const bw=x1-x0, X=u=>side?bw-u*bw:u*bw, P=a=>a.map(([u,v])=>[X(u),v*hgt]), G=(u,v,r,a,b)=>gauge(x0+X(u),v*hgt,r,a,b), V=(u,v,r)=>valve(x0+X(u),v*hgt,r);
+    const box=(u,v,w,h)=>boiler(X(u)-w/2,v*hgt,w,h); let o='', after;
+    // wall plates and rivets
+    const pl=U*9; for(let y=0;y<hgt+pl;y+=pl) for(let x=0;x<bw;x+=U*1.5) o+=`<circle cx="${x+U*.7}" cy="${y+U*.5}" r="${U*.1}" fill="#3a4350"/>`;
+    if(phone){
+      o+=pipe(P([[.12,-.02],[.12,2.6]]),U*2,STEEL)+pipe(P([[1.05,.60],[.62,.60],[.62,2.6]]),U*2.1,COPPER)+pipe(P([[1.05,.33],[.80,.33],[.80,-.02]]),U*1.3,COPPER);
+      after=()=>{ G(.62,.745,U*2.7,-120,side?30:70); V(.12,.88,U*1.9); };
+    } else if(!side){
+      o+=pipe(P([[.045,-.02],[.045,1.02]]),U*2.3,STEEL)+pipe(P([[.13,-.02],[.13,.25],[.60,.25],[.60,-.02]]),U*1.1,COPPER)
+        +pipe(P([[1.02,.30],[.79,.30],[.79,.60],[1.02,.60]]),U*1.7,COPPER)+pipe(P([[.045,.77],[.27,.77],[.27,1.02]]),U*1.3,COPPER)
+        +pipe(P([[.885,.60],[.885,.72]]),U*1.1,STEEL)+box(.885,.69,U*5.4,hgt*.34);
+      after=()=>{ G(.90,.45,U*2.7,-125,55); G(.885,.755,U*1.35,-100,20); V(.155,.77,U*1.9); idlePair(x0+bw*.78,hgt*.205,U*.55,14,9,18); };
+    } else {
+      o+=pipe(P([[.045,-.02],[.045,1.02]]),U*2.3,STEEL)+pipe(P([[1.02,.25],[.60,.25],[.60,-.02]]),U*1.7,COPPER)+pipe(P([[.045,.42],[.135,.42],[.135,.60],[.045,.60]]),U*1.1,COPPER)
+        +pipe(P([[1.02,.75],[.83,.75],[.83,1.02]]),U*1.7,COPPER)+pipe(P([[.66,.60],[.66,.76]]),U*1.1,STEEL)+box(.66,.725,U*5.4,hgt*.3);
+      after=()=>{ G(.80,.25,U*2.5,-125,35); V(.92,.75,U*1.9); };
+    }
+    svg(bw,phone?H:hgt,x0,0,o).style.overflow='hidden'; after();
   }
   function piston(x0,x1,y,h){                    // x0 = end fixed to the center, x1 = outer end
     const s=Math.sign(x1-x0), L=Math.abs(x1-x0), cyl=L*.5, left=Math.min(x0,x0+s*cyl);
@@ -242,16 +281,17 @@
     stage.style.perspective=persp+'px'; geo={persp,edge,ph,wl:xl,wr:W-xr,oy:stage.offsetHeight*.45};
     angL=parkAngle(xl,persp,edge,rest); angR=parkAngle(W-xr,persp,edge,rest);
 
-    machine.textContent=''; gears=[]; rods=[]; ironField(xl,xr);
+    machine.textContent=''; gears=[]; rods=[]; spins=[];
+    const unit=phone?xl/17:Math.min(xl/34,H/46); works(0,xl,0,phone?ph:H,unit); works(xr,W,1,phone?ph:H,unit);
     const bay=xl, rb=W-xr, top=phone?ph:H;
     if(phone){
-      const m=Math.max(6,bay/17), a=addGear(bay*.42,top*.47,16,m,'bronze'); mesh(a,-68,10,'steel'); mesh(a,75,9,'brass');
-      const b=addGear(W-rb*.42,top*.43,15,m,'brass'); mesh(b,70,11,'bronze'); mesh(b,-105,8,'steel');
+      const m=Math.max(6,bay/17), a=addGear(bay*.42,top*.47,16,m,'bronze'); mesh(a,-68,10,'steel');
+      const b=addGear(W-rb*.42,top*.43,15,m,'brass'); mesh(b,-105,8,'steel');
       const ph2=Math.max(16,bay*.17); piston(xl,4,top*.2,ph2); piston(xr,W-4,top*.2,ph2);
     } else {
       const m=Math.min(bay/34,H/46);
-      const a=addGear(bay*.40,H*.47,24,m,'bronze'); mesh(a,-38,12,'steel'); const c=mesh(a,62,14,'brass'); mesh(c,8,9,'steel'); mesh(a,-140,10,'brass');
-      const b=addGear(W-rb*.10,H*.80,22,m,'bronze'); mesh(b,-168,13,'steel'); const d=addGear(W-rb*.13,H*.20,16,m,'brass'); mesh(d,165,11,'bronze');
+      const a=addGear(bay*.36,H*.46,22,m,'bronze'); mesh(a,-42,11,'steel'); mesh(a,62,14,'brass');
+      const b=addGear(W-rb*.10,H*.80,22,m,'bronze'); mesh(b,-168,13,'steel'); const d=addGear(W-rb*.13,H*.20,16,m,'brass');
       const h=Math.max(22,H*.045); piston(xl,14,H*.175,h); piston(xl,14,H*.865,h); piston(xr,W-14,H*.15,h); piston(xr,W-14,H*.885,h);
     }
 
@@ -288,7 +328,7 @@
     doorL.children[1].style.opacity=dl*.55; doorR.children[1].style.opacity=dr*.55;
     tower.style.transform=`scale(${1+tw*.045})`;
     tower.children[0].style.opacity=Math.min(1,Math.max(dl,dr)*5); tower.children[2].style.opacity=tw*.6;
-    turnGears(g*TAU*.55); rods.forEach((r,i)=>{ const d=phone?(i?dr:dl):(i<2?dl:dr); r.el.style.transform=`translateX(${r.travel*d}px)`; });
+    turnGears(g*TAU*.55); spins.forEach(q=>q.el.style.transform=`rotate(${q.from+(q.to-q.from)*g}deg)`); rods.forEach((r,i)=>{ const d=phone?(i?dr:dl):(i<2?dl:dr); r.el.style.transform=`translateX(${r.travel*d}px)`; });
     if(phone){ plate.style.transform=`perspective(1500px) rotateX(${(1-pl)*-92}deg)`; plate.style.visibility=pl>0?'visible':'hidden'; intro.style.opacity=1-at('doorR',p); }
     else { plate.style.visibility='visible'; plate.style.transform=`translateX(${-(1-pl)*plate.dataset.slide}px)`; }
   }
