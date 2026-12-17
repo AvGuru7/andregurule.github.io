@@ -111,6 +111,17 @@
   #paneFrame{inset:calc(var(--fb,5px)*-1) !important; border:var(--fb,5px) solid #a97c43; border-radius:3px; box-shadow:0 14px 30px rgba(0,0,0,.6), 0 0 0 1px #4d3517, inset 0 0 0 1px rgba(255,226,170,.55);}
   .phone #bayV{z-index:10; right:0; overflow:visible; pointer-events:none;}
 
+  /* ───────── LEARNING: the workshop on rails ───────── */
+  .le{position:absolute; visibility:hidden;} .le.on{visibility:visible;}
+  #spot{z-index:3; background:url("images/workshop-floor.webp") 0 0/100% 100% no-repeat;}   /* the same floor with nobody on it */
+  #rails{z-index:5; left:0; top:0; width:100%; height:100%;}
+  #cart{z-index:8; transform-origin:0 0; will-change:transform;}
+  #cart svg{position:absolute; left:0; top:0; width:100%; height:100%; overflow:visible;}
+  #cart img{position:absolute; left:0; top:0; width:100%; height:100%; display:block;}
+  #bayL{z-index:7; left:0; right:0; top:0; bottom:0; pointer-events:none;}
+  #plateL{transform-origin:50% 100%; will-change:transform;}
+  .phone #bayL{z-index:10;} .phone #plateL{transform-origin:50% 0; padding:16px 28px;} .phone #plateL h2{font-size:min(5.5vw,34px); white-space:nowrap;}
+
   /* ───────── SECTION DOTS ───────── */
   #dots{position:fixed; right:clamp(4px,.9vw,16px); top:50%; transform:translateY(-50%); z-index:6; display:flex; flex-direction:column;}
   #dots button{width:26px; height:26px; border:0; background:none; cursor:pointer; display:grid; place-items:center;}
@@ -199,9 +210,20 @@
   </section></div>
   <div class="vi" id="pane" aria-hidden="true"><div id="paneFrame"></div><div id="paneArt"></div><div id="paneGlow"></div></div>
 
+  <!-- LEARNING -->
+  <svg class="le" id="rails" aria-hidden="true"></svg>
+  <div class="le" id="bayL"><section id="plateL" class="plate" aria-hidden="true">
+    <i></i><i></i><i></i><i></i>
+    <div class="eyebrow">The Learning Spaces</div>
+    <h2>Learning builds capability</h2>
+    <p>Effective learning transforms knowledge into the ability to perform, adapt and solve problems.</p>
+  </section></div>
+  <div class="le" id="cart" aria-hidden="true"><svg viewBox="0 0 230 123.3"></svg><img src="images/workshop-group.webp" alt="" width="1240" height="665"></div>
+
   <div class="panel" id="doorL" aria-hidden="true"><div class="face"></div><div class="shade"></div><div class="back"></div></div>
   <div class="panel" id="doorR" aria-hidden="true"><div class="face"></div><div class="shade"></div><div class="back"></div></div>
   <div class="panel" id="whole" aria-hidden="true"><div class="face"></div><div id="pave"></div></div>
+  <div class="le" id="spot" aria-hidden="true"></div>
   <div class="slab" id="slabL" aria-hidden="true"></div><div class="slab" id="slabR" aria-hidden="true"></div>
   <div class="panel" id="tower" aria-hidden="true"><div class="frame"></div><div class="face"></div><div class="glow"></div></div>
 </main>
@@ -211,8 +233,9 @@
   <h2>Knowledge provides the foundation</h2><p>Knowledge establishes the understanding upon which competence, confidence and sound judgment are built.</p>
   <h2>Curiosity opens the door</h2><p>Meaningful learning begins with the willingness to question, explore and discover what is possible.</p>
   <h2>Vision gives growth direction</h2><p>A clear vision transforms potential into purpose and gives development a meaningful destination.</p>
+  <h2>Learning builds capability</h2><p>Effective learning transforms knowledge into the ability to perform, adapt and solve problems.</p>
 </div>
-<div id="dots" role="group" aria-label="Sections"><button aria-label="Opening view"></button><button aria-label="Knowledge"></button><button aria-label="Curiosity"></button><button aria-label="Vision"></button></div>
+<div id="dots" role="group" aria-label="Sections"><button aria-label="Opening view"></button><button aria-label="Knowledge"></button><button aria-label="Curiosity"></button><button aria-label="Vision"></button><button aria-label="Learning"></button></div>
 
 <header id="topbar"><h1 class="hero-name">Andre Gurule</h1><div class="hero-title">Learning &amp; Development Strategist</div></header>
 <nav id="cta">
@@ -228,7 +251,7 @@
   const ART_POS_Y = 0.65;             // same vertical crop as the live homepage
   const CUT_LEFT = 0.40, CUT_RIGHT = 0.60;   // where the artwork splits (0 = left edge, 1 = right edge)
   const DOOR_REST = { desktop:.055, phone:.10 };  // share of each side the open door still covers
-  const OPEN_BOOK = 1500, CLOSE_BOOK = 850, OPEN_DOORS = 1700, OPEN_PANE = 1800, CLOSE_PANE = 1000;   // milliseconds
+  const OPEN_BOOK = 1500, CLOSE_BOOK = 850, OPEN_DOORS = 1700, OPEN_PANE = 1800, CLOSE_PANE = 1000, OPEN_CART = 1900, CLOSE_CART = 1050;   // milliseconds
   /* Each movement runs between two points of the sequence (0 = start, 1 = end).
      To add a movement later: add a line here, then use it in pose(). */
   const MOVES = {
@@ -238,10 +261,10 @@
 
   const $ = id => document.getElementById(id), root = document.documentElement;
   const stage=$('stage'), machine=$('machine'), plate=$('plate'), bayBox=$('platebay'), doorL=$('doorL'), doorR=$('doorR'), tower=$('tower'), intro=$('phone-intro'), plateK=$('plateK'), dots=[...$('dots').children];
-  const LAST = dots.length-1;          // sections: 0 opening view, 1 Knowledge, 2 Curiosity, 3 Vision
+  const LAST = dots.length-1;          // sections: 0 opening view, 1 Knowledge, 2 Curiosity, 3 Vision, 4 Learning
   const calm = matchMedia('(prefers-reduced-motion:reduce)');
   const NS='http://www.w3.org/2000/svg', TAU=Math.PI*2;
-  let W,H,phone,moves,gears=[],rods=[],K={},N={},sec=0,v=0,goal=0,raf=0,last=0,ready=false;
+  let W,H,phone,moves,gears=[],rods=[],K={},N={},R={},sec=0,v=0,goal=0,raf=0,last=0,ready=false;
 
   /* ═════════ MACHINERY: placeholder gears and pistons ═════════ */
   function svg(w,h,x,y,html,cls){
@@ -361,7 +384,7 @@
     angL=parkAngle(xl,persp,edge,rest); angR=parkAngle(W-xr,persp,edge,rest);
 
     $('pave').style.backgroundSize=`${aw}px ${ah}px`; $('pave').style.backgroundPosition=`${ox}px ${oy-ph+$('pave').offsetHeight}px`;
-    layoutBook(aw,ah,ox,oy,ctaH); layoutPane(aw,ah,ox,oy,ph,ctaH);
+    layoutBook(aw,ah,ox,oy,ctaH); layoutPane(aw,ah,ox,oy,ph,ctaH); layoutCart(aw,ah,ox,oy,ph,ctaH);
 
     machine.textContent=''; gears=[]; rods=[]; spins=[];
     const unit=phone?xl/17:Math.min(xl/34,H/46); works(0,xl,0,phone?ph:H,unit); works(xr,W,1,phone?ph:H,unit);
@@ -460,6 +483,49 @@
     else pv.style.transform=`translateX(${(1-pl)*N.slide}px)`;
   }
 
+  // Learning: where the workshop group and its empty floor sit in the artwork (pixels, 1672 x 941)
+  const GROUP=[435,589.9,229.8,123.3], SPOT=[420,582,690,726], RAIL=[40,190], DROP=17;     // DROP = platform and wheels below their feet
+  function layoutCart(aw,ah,ox,oy,ph,ctaH){
+    const k=aw/1672, w=GROUP[2]*k, h=GROUP[3]*k, x0=ox+GROUP[0]*k, y0=oy+GROUP[1]*k, pl=$('plateL');
+    const sp=$('spot').style; sp.left=ox+SPOT[0]*k+'px'; sp.top=oy+SPOT[1]*k+'px'; sp.width=(SPOT[2]-SPOT[0])*k+'px'; sp.height=(SPOT[3]-SPOT[1])*k+'px';
+    const head=document.querySelector('.hero-title').getBoundingClientRect().bottom, full=h+DROP*k; let S,x1,y1;
+    if(phone){
+      pl.style.cssText='left:12px; right:30px;'; pl.style.top=(head+10)+'px'; const base=ph-9, room=base-(head+10+pl.offsetHeight)+1;
+      S=Math.min((W-34)/w,room/full); x1=(W-w*S)/2; y1=base-full*S;
+    } else {
+      const btn=$('cta').querySelector('.btn').getBoundingClientRect().top, base=btn-Math.max(16,H*.045), pw=Math.min(480,W*.31), gap=W*.03;
+      S=Math.min(W*.42/w,(base-head-20)*.74/full); const left=(W-w*S-gap-pw)/2; x1=left; y1=base-full*S;
+      pl.style.cssText=`left:${left+w*S+gap}px; width:${pw}px;`; pl.style.top=Math.max(head+16,y1+h*S*.5-pl.offsetHeight*.55)+'px';
+    }
+    const c=$('cart').style; c.left=c.top=0; c.width=w*S+'px'; c.height=h*S+'px';                 // laid out at full size so it stays sharp
+    // Rolling straight ahead = growing away from one vanishing point
+    R={k,w,h,S,x0,y0,vx:(S*x0-x1)/(S-1),vy:(S*y0-y1)/(S-1)};
+    const wheel=x=>`<g transform="translate(${x} 135)"><circle r="5.2" fill="#2a3340" stroke="#0c1118" stroke-width=".8"/><circle r="3.4" fill="#8296b2"/><g class="spoke"><path d="M-3 0H3M0 -3V3" stroke="#2a3340" stroke-width="1"/></g><circle r="1.1" fill="#d8b273"/></g>`;
+    $('cart').querySelector('svg').innerHTML=`<g id="deckTop"><ellipse cx="115" cy="140" rx="128" ry="5" fill="#04070c" opacity=".55"/>${wheel(RAIL[0])}${wheel(RAIL[1])}
+      <path d="M8 98H222L238 124H-8Z" fill="#d98a45"/><path d="M8 98H222L238 124H-8Z" fill="url(#dg)"/><path d="M5 103H225M1.5 109H228.5M-2.5 116H232.5" stroke="#9c5a26" stroke-width=".5" opacity=".7"/>
+      <rect x="-8" y="124" width="246" height="7.5" rx=".8" fill="url(#bz)" stroke="#3d2a10" stroke-width=".6"/>${[0,1,2,3,4,5,6].map(i=>`<circle cx="${-2+i*39}" cy="127.7" r="1.2" fill="#f3d9a4" stroke="#4d3517" stroke-width=".4"/>`).join('')}
+      <g fill="#3a1d08" opacity=".32"><ellipse cx="22" cy="121" rx="22" ry="1.6"/><ellipse cx="72" cy="113" rx="15" ry="1.8"/><ellipse cx="108" cy="122" rx="24" ry="1.6"/><ellipse cx="146" cy="105" rx="15" ry="1.4"/><ellipse cx="184" cy="104" rx="25" ry="2"/><ellipse cx="214" cy="116" rx="17" ry="1.7"/></g></g>
+      <defs><linearGradient id="dg" x2="0" y2="1"><stop stop-color="#7a431a" stop-opacity=".55"/><stop offset="1" stop-color="#ffb870" stop-opacity=".25"/></linearGradient><linearGradient id="bz" x2="0" y2="1"><stop stop-color="#e0b874"/><stop offset=".45" stop-color="#a87536"/><stop offset="1" stop-color="#5d3d17"/></linearGradient></defs>`;
+    $('rails').innerHTML=`<defs><linearGradient id="rl"><stop stop-color="#4b5a6d"/><stop offset=".4" stop-color="#e8eef5"/><stop offset="1" stop-color="#5a6a7e"/></linearGradient></defs><path id="ties" fill="#4f3d31" stroke="#15100d"/><path id="rshade" fill="#05080e" opacity=".5"/><path id="rpair" fill="url(#rl)" stroke="#1a2536"/><path id="stops" fill="#a87536" stroke="#3d2a10"/>`;
+  }
+  function poseCart(p){                        // p: 0 = in the building, 1 = rolled out to the visitor
+    const on=p>0; document.querySelectorAll('.le').forEach(e=>e.classList.toggle('on',on)); if(!on) return;
+    const track=ease(Math.min(1,p/.46)), u=ease(Math.max(0,Math.min(1,(p-.16)/.62))), pl=ease(Math.max(0,Math.min(1,(p-.56)/.44)));
+    const s=1+(R.S-1)*u, at=(gx,gy,q)=>[R.vx+(R.x0+gx*R.k-R.vx)*q, R.vy+(R.y0+gy*R.k-R.vy)*q];
+    const [x,y]=at(0,0,s); $('cart').style.transform=`translate(${x}px,${y}px) scale(${s/R.S})`;
+    $('deckTop').style.opacity=Math.min(1,p/.10);
+    document.querySelectorAll('.spoke').forEach(e=>e.setAttribute('transform',`rotate(${u*540})`));
+    const far=.90, near=far+(R.S*1.16-far)*track, G=140, pt=(gx,q)=>at(gx,G,q).map(n=>n.toFixed(1)).join(' ');
+    const quad=(a,b,q0,q1)=>`M${pt(a,q0)}L${pt(b,q0)}L${pt(b,q1)}L${pt(a,q1)}Z`; let ties='';
+    for(let q=far*1.04;q<near;q*=1.13) ties+=quad(RAIL[0]-13,RAIL[1]+13,q,Math.min(near,q*1.035));
+    $('ties').setAttribute('d',ties);
+    $('rshade').setAttribute('d',RAIL.map(a=>quad(a+1,a+6,far,near)).join(''));
+    $('rpair').setAttribute('d',RAIL.map(a=>quad(a-2.6,a+2.6,far,near)).join(''));
+    $('stops').setAttribute('d',RAIL.map(a=>quad(a-6,a+6,near*.985,near)).join(''));
+    dim(.42*u);
+    const e=$('plateL'); e.style.visibility=pl>.03?'visible':'hidden'; e.style.transform=`perspective(1500px) rotateX(${(1-pl)*(phone?92:-92)}deg)`;
+  }
+
   /* ═════════ THE MOVEMENT: draws the machine at any point p, 0 to 1 ═════════ */
   const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
   const at=(name,p)=>{ const [a,b]=moves[name]; return ease(Math.min(1,Math.max(0,(p-a)/(b-a)))); };
@@ -473,13 +539,13 @@
   }
   /* Only one section is ever open: sec = which one (0 = none), v = how far open it is, 0 to 1.
      To move, the open section closes, then the chosen one opens. Nothing in between runs. */
-  const TIME = { 1:{open:OPEN_BOOK, swap:CLOSE_BOOK}, 2:{open:OPEN_DOORS, swap:OPEN_DOORS}, 3:{open:OPEN_PANE, swap:CLOSE_PANE} };   // swap = when trading places with another section
+  const TIME = { 1:{open:OPEN_BOOK, swap:CLOSE_BOOK}, 2:{open:OPEN_DOORS, swap:OPEN_DOORS}, 3:{open:OPEN_PANE, swap:CLOSE_PANE}, 4:{open:OPEN_CART, swap:CLOSE_CART} };   // swap = when trading places with another section
   function pose(){
     const bk = sec===1 ? v : 0, p = sec===2 ? v : 0;
     const vi = sec===3 ? v : 0;
-    dim(0); poseBook(bk); posePane(vi);
+    dim(0); poseBook(bk); posePane(vi); const le = sec===4 ? v : 0; poseCart(le);
     $('whole').style.visibility=p===0?'visible':'hidden';
-    ['doorL','doorR','tower','platebay'].forEach(i=>$(i).style.opacity=p===0&&bk+vi>0?0:1);
+    ['doorL','doorR','tower','platebay'].forEach(i=>$(i).style.opacity=p===0&&sec&&v>0?0:1);
     const dl=at('doorL',p), dr=at('doorR',p), tw=at('tower',p), pl=at('plate',p), g=at('gears',p);
     doorL.style.transform=`rotateY(${-dl*angL}deg)`; doorR.style.transform=`rotateY(${dr*angR}deg)`;
     slab($('slabL'),geo.wl,dl*angL,1); slab($('slabR'),geo.wr,dr*angR,-1);
