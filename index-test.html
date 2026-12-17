@@ -212,7 +212,7 @@
   const LAST = dots.length-1;          // sections: 0 opening view, 1 Knowledge, 2 Curiosity
   const calm = matchMedia('(prefers-reduced-motion:reduce)');
   const NS='http://www.w3.org/2000/svg', TAU=Math.PI*2;
-  let W,H,phone,moves,gears=[],rods=[],K={},t=0,goal=0,raf=0,last=0,ready=false;
+  let W,H,phone,moves,gears=[],rods=[],K={},sec=0,v=0,goal=0,raf=0,last=0,ready=false;
 
   /* ═════════ MACHINERY: placeholder gears and pistons ═════════ */
   function svg(w,h,x,y,html,cls){
@@ -268,7 +268,7 @@
     svg(r*2,r*2,x-r,y-r,`<linearGradient id="${id}" x2="1" y2="1"><stop stop-color="#8a6f5b"/><stop offset="1" stop-color="#2a1f18"/></linearGradient><circle cx="${r}" cy="${r}" r="${r*.97}" fill="url(#${id})" stroke="#0f0c0a"/><circle cx="${r}" cy="${r}" r="${r*.84}" fill="#8f8a7c"/><circle cx="${r}" cy="${r}" r="${r*.84}" fill="none" stroke="#2a1f18" stroke-width="${r*.05}"/><path d="${t}" stroke="#2b2722" stroke-width="${r*.05}"/>`);
     spinner(x,y,r,`<g class="quiver" style="transform-origin:${r}px ${r}px"><path d="M${r-r*.06} ${r+r*.2}L${r} ${r-r*.68}L${r+r*.06} ${r+r*.2}Z" fill="#6b2a1d"/></g><circle cx="${r}" cy="${r}" r="${r*.11}" fill="#2a1f18"/>`,from,to);
   }
-  function valve(x,y,r){ spinner(x,y,r,`<g fill="none" stroke="#1a100d" stroke-width="${r*.26}"><circle cx="${r}" cy="${r}" r="${r*.8}"/></g><g fill="none" stroke="#6a3b30" stroke-width="${r*.18}"><circle cx="${r}" cy="${r}" r="${r*.8}"/>${[0,60,120].map(a=>`<path d="M${r-r*.78*Math.cos(a*Math.PI/180)} ${r-r*.78*Math.sin(a*Math.PI/180)}L${r+r*.78*Math.cos(a*Math.PI/180)} ${r+r*.78*Math.sin(a*Math.PI/180)}"/>`).join('')}</g><circle cx="${r}" cy="${r}" r="${r*.22}" fill="#4c5865" stroke="#11161d"/>`,0,300); }
+  function valve(x,y,r){ spinner(x,y,r,`<g fill="none" stroke="#1a100d" stroke-width="${r*.26}"><circle cx="${r}" cy="${r}" r="${r*.8}"/></g><g fill="none" stroke="#6a3b30" stroke-width="${r*.18}"><circle cx="${r}" cy="${r}" r="${r*.8}"/>${[0,60,120].map(a=>`<path d="M${r-r*.78*Math.cos(a*Math.PI/180)} ${r-r*.78*Math.sin(a*Math.PI/180)}L${r+r*.78*Math.cos(a*Math.PI/180)} ${r+r*.78*Math.sin(a*Math.PI/180)}"/>`).join('')}</g><circle cx="${r}" cy="${r}" r="${r*.22}" fill="#4c5865" stroke="#11161d"/>`,0,0); }          // valves stay still
   // Two dark gears that keep turning slowly while a panel is open
   function idlePair(x,y,m,z1,z2,phi){
     const a=addGear(x,y,z1,m,'iron'), b=mesh(a,phi,z2,'iron'), t=phi*Math.PI/180; gears.splice(gears.indexOf(a),2);
@@ -356,7 +356,7 @@
       bayBox.style.left=xr+'px'; plate.style.cssText=`left:${gap}px; width:${w}px;`;
       plate.style.top=Math.round((H-plate.offsetHeight)*.5)+'px'; plate.dataset.slide=w+gap+20;
     }
-    pose(t);
+    pose();
   }
 
   // Knowledge: where the book, pistons and rising page go on this screen
@@ -398,14 +398,14 @@
     el.style.height=Math.round(phone ? oy+(ph-oy)*k : ph)+'px';
     el.style.transform=`translateX(${side>0?a:W-b}px) scaleX(${b-a})`;
   }
-  /* t is the place in the whole show: 0 opening view, 1 Knowledge, 2 Curiosity.
-     Between 1 and 2 the book closes first, then the doors open. */
-  const SPLIT = CLOSE_BOOK/(CLOSE_BOOK+OPEN_DOORS);
-  function pose(t){
-    const bk = t<=1 ? t : Math.max(0,1-(t-1)/SPLIT), p = t<=1 ? 0 : Math.max(0,(t-1-SPLIT)/(1-SPLIT));
+  /* Only one section is ever open: sec = which one (0 = none), v = how far open it is, 0 to 1.
+     To move, the open section closes, then the chosen one opens. Nothing in between runs. */
+  const TIME = { 1:{open:OPEN_BOOK, swap:CLOSE_BOOK}, 2:{open:OPEN_DOORS, swap:OPEN_DOORS} };   // swap = when trading places with another section
+  function pose(){
+    const bk = sec===1 ? v : 0, p = sec===2 ? v : 0;
     poseBook(bk);
     $('whole').style.visibility=p===0?'visible':'hidden';
-    ['doorL','doorR','tower','platebay'].forEach(i=>$(i).style.opacity=p===0&&t>0?0:1);
+    ['doorL','doorR','tower','platebay'].forEach(i=>$(i).style.opacity=p===0&&bk>0?0:1);
     const dl=at('doorL',p), dr=at('doorR',p), tw=at('tower',p), pl=at('plate',p), g=at('gears',p);
     doorL.style.transform=`rotateY(${-dl*angL}deg)`; doorR.style.transform=`rotateY(${dr*angR}deg)`;
     slab($('slabL'),geo.wl,dl*angL,1); slab($('slabR'),geo.wr,dr*angR,-1);
@@ -416,19 +416,21 @@
     if(phone){ plate.style.transform=`perspective(1500px) rotateX(${(1-pl)*-92}deg)`; plate.style.visibility=pl>0?'visible':'hidden'; }
     else { plate.style.visibility='visible'; plate.style.transform=`translateX(${-(1-pl)*plate.dataset.slide}px)`; }
   }
+  let swapping=false;
   function tick(now){
-    const dt=Math.min(50,now-last), dir=Math.sign(goal-t); last=now;
-    const first = dir>0 ? t<1 : t<=1;                         // which half of the show we are in
-    let n = t + dir*dt/(first?OPEN_BOOK:CLOSE_BOOK+OPEN_DOORS);
-    if((goal-n)*dir<=0) n=goal;
-    t=n; pose(t); raf = t!==goal ? requestAnimationFrame(tick) : 0;
-    if(!raf) restAt=now;
+    const dt=Math.min(50,now-last); last=now;
+    if(sec!==goal && v===0) sec=goal;                          // closed: switch to the chosen section
+    if(sec===goal){ if(sec) v=Math.min(1, v+dt/TIME[sec][swapping&&sec===1?'swap':'open']); }
+    else v=Math.max(0, v-dt/TIME[sec][goal?'swap':'open']);
+    if(v===0 && !goal) sec=0;
+    pose();
+    if(sec===goal && (v===1||!sec)){ raf=0; restAt=now; } else raf=requestAnimationFrame(tick);
   }
   function go(n){
-    n=Math.max(0,Math.min(LAST,n)); if(n===goal||!ready) return; goal=n;
+    n=Math.max(0,Math.min(LAST,n)); if(n===goal||!ready) return; swapping=goal>0&&n>0; goal=n;
     root.classList.toggle('open',n>0); root.classList.toggle('dark',n===2);
     dots.forEach((d,i)=>d.setAttribute('aria-current',i===n));
-    if(calm.matches){ t=n; pose(t); } else if(!raf){ last=performance.now(); raf=requestAnimationFrame(tick); }
+    if(calm.matches){ sec=n; v=n?1:0; pose(); } else if(!raf){ last=performance.now(); raf=requestAnimationFrame(tick); }
   }
   /* ═════════ INPUT: one scroll = one section ═════════ */
   let restAt=0, wheelAt=-999, gestDir=0, spent=false, sum=0, back=0, low=0;
@@ -467,7 +469,10 @@
   const img=new Image(); img.onload=()=>(img.decode?img.decode().then(show,show):show());
   img.onerror=()=>{ if(!img.dataset.png){ img.dataset.png=1; img.src='images/ahp-hero.png'; } else show(); };
   img.src='images/ahp-hero.webp';
-  window.__pose=v=>{cancelAnimationFrame(raf);raf=0;t=goal=v;root.classList.toggle('open',v>0);root.classList.toggle('dark',v>1.2);pose(v);};   // test helper: __pose(1.5) in the console
+  // test helper for the console: __pose(1.5) = Knowledge closed / Curiosity part open, __pose(1) = Knowledge fully open
+  window.__pose=t=>{ cancelAnimationFrame(raf); raf=0; const split=CLOSE_BOOK/(CLOSE_BOOK+OPEN_DOORS);
+    if(t<=1){ sec=t?1:0; v=t; } else if(t-1<split){ sec=1; v=1-(t-1)/split; } else { sec=2; v=(t-1-split)/(1-split); }
+    goal=sec; root.classList.toggle('open',t>0); root.classList.toggle('dark',t>1.2); pose(); };
 })();
 </script>
 </body>
