@@ -8,6 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="images/ahp-hero.webp" type="image/webp" fetchpriority="high">
 <style>
   :root{
     --ivory:#F5F0E6; --forest:#293D32; --charcoal:#51483D;
@@ -18,9 +19,10 @@
   *{box-sizing:border-box; margin:0; padding:0;}
   body{font-family:'Montserrat',system-ui,sans-serif; background:var(--iron); color:var(--ivory); -webkit-font-smoothing:antialiased;}
 
-  /* Nothing scrolls on screen. This empty track only gives the page something to
-     scroll, and the scroll position tells the machine which section to show. */
-  #track{height:175vh;}
+  /* Nothing scrolls. Each scroll, swipe or arrow key moves the machine one section. */
+  html,body{height:100%; overflow:hidden; overscroll-behavior:none;}
+  body{touch-action:pinch-zoom;} .zoomed body{touch-action:auto;}
+  .sr{position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap;}
   #probe{position:fixed; top:0; left:0; width:0; height:100vh; height:100svh; visibility:hidden;}
 
   #stage{position:fixed; inset:0; height:100vh; height:100lvh; overflow:hidden; perspective:2200px; perspective-origin:50% 45%; background:var(--iron);}
@@ -45,18 +47,18 @@
   /* ───────── LAYER 2: TEXT PLATE ───────── */
   #platebay{position:absolute; top:0; bottom:0; right:0; overflow:hidden;}
   .phone #platebay{left:0 !important; overflow:visible; z-index:3; pointer-events:none;}
-  #plate{
+  .plate{
     position:absolute; color:var(--charcoal); background:linear-gradient(160deg,#fbf7ee,#efe6d4);
     border:clamp(5px,.55vw,9px) solid #8d6637; border-radius:8px;
     box-shadow:inset 0 0 0 1px rgba(255,236,196,.8), inset 0 2px 14px rgba(90,60,20,.25), 0 0 0 1px #4d3517, 0 24px 46px rgba(0,0,0,.55);
     padding:clamp(22px,2.5vw,42px); will-change:transform;
   }
-  #plate i{position:absolute; width:13px; height:13px; border-radius:50%; background:radial-gradient(circle at 35% 30%,#f3d9a4,#8d6637 60%,#4d3517); box-shadow:0 1px 2px rgba(0,0,0,.5);}
-  #plate i:nth-of-type(1){left:7px;top:7px} #plate i:nth-of-type(2){right:7px;top:7px}
-  #plate i:nth-of-type(3){left:7px;bottom:7px} #plate i:nth-of-type(4){right:7px;bottom:7px}
-  #plate .eyebrow{font-weight:700; font-size:clamp(11px,1vw,14px); letter-spacing:3px; text-transform:uppercase; color:var(--gold-dk); margin-bottom:12px;}
-  #plate h2{font-family:'Cormorant Garamond',Georgia,serif; font-weight:700; font-size:clamp(27px,3vw,46px); line-height:1.08; color:var(--navy); margin-bottom:14px;}
-  #plate p{font-weight:500; font-size:clamp(14px,1.15vw,18px); line-height:1.6;}
+  .plate i{position:absolute; width:13px; height:13px; border-radius:50%; background:radial-gradient(circle at 35% 30%,#f3d9a4,#8d6637 60%,#4d3517); box-shadow:0 1px 2px rgba(0,0,0,.5);}
+  .plate i:nth-of-type(1){left:7px;top:7px} .plate i:nth-of-type(2){right:7px;top:7px}
+  .plate i:nth-of-type(3){left:7px;bottom:7px} .plate i:nth-of-type(4){right:7px;bottom:7px}
+  .plate .eyebrow{font-weight:700; font-size:clamp(11px,1vw,14px); letter-spacing:3px; text-transform:uppercase; color:var(--gold-dk); margin-bottom:12px;}
+  .plate h2{font-family:'Cormorant Garamond',Georgia,serif; font-weight:700; font-size:clamp(27px,3vw,46px); line-height:1.08; color:var(--navy); margin-bottom:14px;}
+  .plate p{font-weight:500; font-size:clamp(14px,1.15vw,18px); line-height:1.6;}
 
   /* ───────── LAYER 3: ARTWORK PANELS ───────── */
   .panel{position:absolute; top:0; transform-style:preserve-3d; will-change:transform;}
@@ -67,16 +69,44 @@
   /* Door thickness: flat strips placed by slab() in the script. (As true 3D faces, Chrome clipped them.) */
   .slab{position:absolute; top:0; left:0; width:1px; z-index:1; transform-origin:0 0; background:linear-gradient(90deg,#8d6637,#d8b273 40%,#a87536 70%,#4d3517); will-change:transform;}
   #slabR{background:linear-gradient(270deg,#8d6637,#d8b273 40%,#a87536 70%,#4d3517);}
-  #whole{z-index:4; left:0; width:100%;}   /* unsplit image, shown only while fully closed */
+  #whole{z-index:3; will-change:transform; left:0; width:100%;}   /* unsplit image, shown only while fully closed */
+  #pave{position:absolute; left:0; right:0; top:calc(100% - 1px); height:12vh; transform:scaleY(-1); background-image:var(--art); background-repeat:no-repeat;}   /* mirrored paving, seen only when the building lifts */
+  .phone #pave{display:none;}
   #tower{z-index:2;}
   #tower .frame{position:absolute; inset:0 -6px; border:solid #a97c43; border-width:0 7px; box-shadow:0 0 50px rgba(0,0,0,.8), inset 0 0 0 1px rgba(255,226,170,.5); opacity:0;}
   #tower .glow{position:absolute; inset:0; opacity:0; mix-blend-mode:screen; background:radial-gradient(34% 13% at 50% 66%, rgba(255,231,170,.95), transparent 72%);}
+
+  /* Until the picture has loaded: show only its soft preview, never the bare machine */
+  #whole .face{background-image:var(--art), url("data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA0JCgsKCA0LCgsODg0PEyAVExISEyccHhcgLikxMC4pLSwzOko+MzZGNywtQFdBRkxOUlNSMj5aYVpQYEpRUk//2wBDAQ4ODhMREyYVFSZPNS01T09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0//wAARCAAbADADASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwBJ1SWFTLbPn+8Miqosy3POPetmGa1ddkchVfXB5qjeozSeXFcqUbqAnT617NXFxoQbSuePGjOtKxX+yxJ99lX6mpRYhs7dpx6GoLaywxT5t44HzVJPEYZMoWyOrA815DznEXukrHesrVrN6iG1GcYqzb2Uh5jiUkf3qt2aJMhM04Yj1GCKtebZIuN6GvZp4mU4JyjZnmukoyte5gRySxIEKOx7l0/lTmCiIZdhzkk9K07aaQqMsTVrzH9f0r5mbk1Zs+mpUYw1Rix3lqLhJNzsU7BMAii5u7OaXc7zITnAA4reEjc8j8qVnb26elZOKNkjGstjKymXepHGahmtZZSVHnKRxhRkEfWt0yOBwf0qndXEwRsSGtuepJWcmc7w9Ja21P/Z");}
+  html:not(.ready) #stage > :not(#whole):not(#phone-intro){visibility:hidden !important;}
+  html:not(.ready) #stage{background:#3f8fe0;}
+
+  /* ───────── KNOWLEDGE: the book drawer ───────── */
+  .kn{position:absolute; visibility:hidden;}
+  .kn.on{visibility:visible;}
+  #dim{inset:0; z-index:4; background:#070d18; opacity:0;}
+  #cavity,#book{will-change:transform;}
+  #cavity{z-index:5;} #thrust{z-index:6; left:0; top:0;} #bayK{z-index:7; left:0; right:0; top:0; overflow:hidden;} #book{z-index:8;}
+  #cavity div,#book div{position:absolute; inset:0; clip-path:polygon(19.00% 73.22%,19.06% 74.46%,17.51% 75.15%,17.51% 76.40%,16.02% 77.09%,15.96% 78.75%,14.47% 79.44%,14.41% 80.96%,12.73% 81.92%,12.67% 83.30%,10.86% 84.13%,10.79% 85.79%,10.40% 86.34%,10.53% 86.62%,12.99% 87.10%,16.22% 87.52%,20.74% 87.79%,23.32% 87.66%,25.26% 87.45%,47.35% 87.45%,47.55% 88.00%,47.93% 88.42%,52.00% 88.42%,52.39% 88.00%,52.71% 87.45%,73.71% 87.66%,77.58% 87.73%,80.81% 87.52%,84.04% 87.10%,87.27% 86.62%,89.40% 86.28%,89.40% 86.07%,89.01% 85.38%,88.95% 84.13%,87.21% 83.30%,87.14% 81.79%,85.53% 80.82%,85.40% 79.44%,83.85% 78.88%,83.78% 77.50%,82.23% 76.54%,82.23% 75.29%,80.88% 74.60%,80.78% 72.94%,80.78% 72.81%,78.87% 73.98%,76.29% 75.22%,73.71% 76.19%,71.12% 76.88%,68.54% 77.23%,64.66% 77.41%,34.95% 77.41%,29.78% 77.36%,25.91% 76.95%,23.32% 76.33%,21.06% 75.29%,19.77% 74.26%,19.00% 73.22%);}
+  #cavity div{background:repeating-linear-gradient(90deg,rgba(138,111,91,.16) 0 2px,transparent 2px 3.2%),linear-gradient(transparent 73%,#05080e 77.4%,#1b2534 84%,#0b111b 89%),#0b111b;}
+  #book div{background-image:var(--art); background-size:100% 100%;}
+  .ram{position:absolute; top:0; transform-origin:0 0; will-change:transform; background:linear-gradient(90deg,#4b5a6d,#f4f8fc 38%,#8fa0b4 60%,#3a4757);}
+  .collar{position:absolute; top:0; will-change:transform; border-radius:3px; background:linear-gradient(90deg,#5d3d17,#e0b874 40%,#8d6637 70%,#4d3517); box-shadow:0 2px 4px rgba(0,0,0,.6);}
+  #plateK{left:50%; margin:0 !important;}
+
+  /* ───────── SECTION DOTS ───────── */
+  #dots{position:fixed; right:clamp(4px,.9vw,16px); top:50%; transform:translateY(-50%); z-index:6; display:flex; flex-direction:column;}
+  #dots button{width:26px; height:26px; border:0; background:none; cursor:pointer; display:grid; place-items:center;}
+  #dots button::before{content:''; width:9px; height:9px; border-radius:50%; background:rgba(245,240,230,.85); border:2px solid var(--navy); box-shadow:0 0 0 1px rgba(245,240,230,.5); transition:background .3s, transform .3s;}
+  #dots button[aria-current="true"]::before{background:var(--gold-hi); transform:scale(1.35);}
+  #dots button:focus-visible{outline:2px solid var(--gold-hi);}
+  .phone #dots{right:0; top:24vw; transform:none;}
 
   /* ───────── LAYER 4: NAME, BUTTONS (always on screen) ───────── */
   #topbar{position:fixed; top:0; left:0; right:0; z-index:5; text-align:center; pointer-events:none;
     padding:clamp(8px,1.6vh,22px) 20px 26px; background:linear-gradient(rgba(12,22,34,.55),rgba(12,22,34,0));}
   #topbar::before{content:''; position:absolute; inset:0 0 -20px; z-index:-1; opacity:0; transition:opacity .9s; background:linear-gradient(rgba(8,14,24,.82) 45%,rgba(8,14,24,0));}
-  .open #topbar::before{opacity:1;}
+  .dark #topbar::before{opacity:1;}
   .hero-name{font-family:'Cormorant Garamond',Georgia,serif; font-weight:700; color:#fdfaf2; line-height:1; letter-spacing:1px;
     font-size:clamp(30px,min(6vw,7vh),74px); text-shadow:0 1px 0 rgba(255,255,255,.4), 0 5px 10px rgba(10,16,24,.6), 0 12px 28px rgba(10,16,24,.5);}
   .hero-title{font-weight:500; color:#f3ecdd; text-transform:uppercase; font-size:clamp(10px,1.7vw,17px); letter-spacing:clamp(2px,.6vw,5px);
@@ -105,22 +135,22 @@
   .phone #phone-intro{position:absolute; left:0; right:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; background:var(--ivory); color:var(--navy); will-change:transform,opacity;}
   #phone-intro b{font-size:min(2.8vw,18px); letter-spacing:.45vw; text-transform:uppercase; white-space:nowrap;}
   #phone-intro svg{height:clamp(30px,7vh,56px); animation:bob 1.8s ease-in-out infinite;}
-  .phone #plate{padding:18px 20px; transform-origin:50% 100%; display:flex; flex-direction:column; justify-content:center; z-index:3;}
-  .phone #plate .eyebrow{margin-bottom:6px; font-size:11px;} .phone #plate h2{font-size:clamp(23px,7vw,40px); margin-bottom:8px;}
-  .phone #plate p{font-size:clamp(13px,3.6vw,18px); line-height:1.45;}
-  .short #plate{padding:16px 22px;} .short #plate h2{font-size:24px; margin-bottom:6px;} .short #plate .eyebrow{margin-bottom:5px; font-size:10px;} .short #plate p{font-size:13px; line-height:1.4;}
+  .phone .plate{padding:18px 20px; transform-origin:50% 100%; display:flex; flex-direction:column; justify-content:center; z-index:3;}
+  .phone .plate .eyebrow{margin-bottom:6px; font-size:11px;} .phone .plate h2{font-size:clamp(23px,7vw,40px); margin-bottom:8px;}
+  .phone .plate p{font-size:clamp(13px,3.6vw,18px); line-height:1.45;}
+  .short .plate{padding:15px 30px;} .short .plate h2{font-size:24px; margin-bottom:6px;} .short .plate .eyebrow{margin-bottom:5px; font-size:10px;} .short .plate p{font-size:13px; line-height:1.4;}
   .short #cta{gap:40px;} .short .hero-title{font-size:10px; letter-spacing:3px;} .short .btn{width:250px; font-size:11px;}
 
   @media (prefers-reduced-motion:reduce){ #chev svg,#phone-intro svg,.idle,.quiver{animation:none !important;} }
 </style>
 </head>
 <body>
-<div id="track" aria-hidden="true"></div><div id="probe"></div>
+<div id="probe"></div>
 
 <main id="stage">
   <div id="machine" aria-hidden="true"></div>
 
-  <div id="platebay"><section id="plate">
+  <div id="platebay"><section id="plate" class="plate" aria-hidden="true">
     <i></i><i></i><i></i><i></i>
     <div class="eyebrow">The Entrance</div>
     <h2>Curiosity opens the door</h2>
@@ -130,12 +160,31 @@
   <div id="phone-intro" aria-hidden="true"><b>The Architecture of Human Potential</b>
     <svg viewBox="0 0 36 68"><path d="M12 0h12v33h12L18 68 0 33h12z" fill="currentColor"/></svg></div>
 
+  <!-- KNOWLEDGE -->
+  <div class="kn" id="dim"></div>
+  <div class="kn" id="cavity" aria-hidden="true"><div></div></div>
+  <div class="kn" id="thrust" aria-hidden="true"></div>
+  <div class="kn" id="bayK"><section id="plateK" class="plate" aria-hidden="true">
+    <i></i><i></i><i></i><i></i>
+    <div class="eyebrow">The Foundation</div>
+    <h2>Knowledge provides the foundation</h2>
+    <p>Knowledge establishes the understanding upon which competence, confidence and sound judgment are built.</p>
+  </section></div>
+  <div class="kn" id="book" aria-hidden="true"><div></div></div>
+
   <div class="panel" id="doorL" aria-hidden="true"><div class="face"></div><div class="shade"></div><div class="back"></div></div>
   <div class="panel" id="doorR" aria-hidden="true"><div class="face"></div><div class="shade"></div><div class="back"></div></div>
-  <div class="panel" id="whole" aria-hidden="true"><div class="face"></div></div>
+  <div class="panel" id="whole" aria-hidden="true"><div class="face"></div><div id="pave"></div></div>
   <div class="slab" id="slabL" aria-hidden="true"></div><div class="slab" id="slabR" aria-hidden="true"></div>
   <div class="panel" id="tower" aria-hidden="true"><div class="frame"></div><div class="face"></div><div class="glow"></div></div>
 </main>
+
+<!-- Plain text of every section for screen readers and search engines -->
+<div class="sr">
+  <h2>Knowledge provides the foundation</h2><p>Knowledge establishes the understanding upon which competence, confidence and sound judgment are built.</p>
+  <h2>Curiosity opens the door</h2><p>Meaningful learning begins with the willingness to question, explore and discover what is possible.</p>
+</div>
+<div id="dots" role="group" aria-label="Sections"><button aria-label="Opening view"></button><button aria-label="Knowledge"></button><button aria-label="Curiosity"></button></div>
 
 <header id="topbar"><h1 class="hero-name">Andre Gurule</h1><div class="hero-title">Learning &amp; Development Strategist</div></header>
 <nav id="cta">
@@ -151,7 +200,7 @@
   const ART_POS_Y = 0.65;             // same vertical crop as the live homepage
   const CUT_LEFT = 0.40, CUT_RIGHT = 0.60;   // where the artwork splits (0 = left edge, 1 = right edge)
   const DOOR_REST = { desktop:.055, phone:.10 };  // share of each side the open door still covers
-  const DURATION = 1700;              // milliseconds, closed to open
+  const OPEN_BOOK = 1500, CLOSE_BOOK = 850, OPEN_DOORS = 1700;   // milliseconds
   /* Each movement runs between two points of the sequence (0 = start, 1 = end).
      To add a movement later: add a line here, then use it in pose(). */
   const MOVES = {
@@ -160,10 +209,11 @@
   };
 
   const $ = id => document.getElementById(id), root = document.documentElement;
-  const stage=$('stage'), machine=$('machine'), plate=$('plate'), bayBox=$('platebay'), doorL=$('doorL'), doorR=$('doorR'), tower=$('tower'), intro=$('phone-intro');
+  const stage=$('stage'), machine=$('machine'), plate=$('plate'), bayBox=$('platebay'), doorL=$('doorL'), doorR=$('doorR'), tower=$('tower'), intro=$('phone-intro'), plateK=$('plateK'), dots=[...$('dots').children];
+  const LAST = dots.length-1;          // sections: 0 opening view, 1 Knowledge, 2 Curiosity
   const calm = matchMedia('(prefers-reduced-motion:reduce)');
   const NS='http://www.w3.org/2000/svg', TAU=Math.PI*2;
-  let W,H,phone,moves,gears=[],rods=[],p=0,target=0,raf=0,last=0;
+  let W,H,phone,moves,gears=[],rods=[],K={},t=0,goal=0,raf=0,last=0,ready=false;
 
   /* ═════════ MACHINERY: placeholder gears and pistons ═════════ */
   function svg(w,h,x,y,html,cls){
@@ -237,7 +287,7 @@
       o+=pipe(P([[.045,-.02],[.045,1.02]]),U*2.3,STEEL)+pipe(P([[.13,-.02],[.13,.25],[.60,.25],[.60,-.02]]),U*1.1,COPPER)
         +pipe(P([[1.02,.30],[.79,.30],[.79,.60],[1.02,.60]]),U*1.7,COPPER)+pipe(P([[.045,.77],[.27,.77],[.27,1.02]]),U*1.3,COPPER)
         +pipe(P([[.885,.60],[.885,.72]]),U*1.1,STEEL)+box(.885,.69,U*5.4,hgt*.34);
-      after=()=>{ G(.90,.45,U*2.7,-125,55); G(.885,.755,U*1.35,-100,20); V(.155,.77,U*1.9); idlePair(x0+bw*.78,hgt*.205,U*.55,14,9,18); };
+      after=()=>{ G(.885,.755,U*1.35,-100,20); V(.155,.77,U*1.9); idlePair(x0+bw*.78,hgt*.205,U*.55,14,9,18); };
     } else {
       o+=pipe(P([[.045,-.02],[.045,1.02]]),U*2.3,STEEL)+pipe(P([[1.02,.25],[.60,.25],[.60,-.02]]),U*1.7,COPPER)+pipe(P([[.045,.42],[.135,.42],[.135,.60],[.045,.60]]),U*1.1,COPPER)
         +pipe(P([[1.02,.75],[.83,.75],[.83,1.02]]),U*1.7,COPPER)+pipe(P([[.66,.60],[.66,.76]]),U*1.1,STEEL)+box(.66,.725,U*5.4,hgt*.3);
@@ -281,6 +331,9 @@
     stage.style.perspective=persp+'px'; geo={persp,edge,ph,wl:xl,wr:W-xr,oy:stage.offsetHeight*.45};
     angL=parkAngle(xl,persp,edge,rest); angR=parkAngle(W-xr,persp,edge,rest);
 
+    $('pave').style.backgroundSize=`${aw}px ${ah}px`; $('pave').style.backgroundPosition=`${ox}px ${oy-ph+$('pave').offsetHeight}px`;
+    layoutBook(aw,ah,ox,oy,ctaH);
+
     machine.textContent=''; gears=[]; rods=[]; spins=[];
     const unit=phone?xl/17:Math.min(xl/34,H/46); works(0,xl,0,phone?ph:H,unit); works(xr,W,1,phone?ph:H,unit);
     const bay=xl, rb=W-xr, top=phone?ph:H;
@@ -306,7 +359,35 @@
       bayBox.style.left=xr+'px'; plate.style.cssText=`left:${gap}px; width:${w}px;`;
       plate.style.top=Math.round((H-plate.offsetHeight)*.5)+'px'; plate.dataset.slide=w+gap+20;
     }
-    pose(p);
+    pose(t);
+  }
+
+  // Knowledge: where the book, pistons and rising page go on this screen
+  function layoutBook(aw,ah,ox,oy,ctaH){
+    const deck=oy+.774*ah, thick=.111*ah, grow=phone?1.12:1.10, bh=thick*grow;
+    [$('cavity'),$('book')].forEach(e=>{ e.style.left=ox+'px'; e.style.top=oy+'px'; e.style.width=aw+'px'; e.style.height=ah+'px'; e.style.transformOrigin='50% 77.4%'; });
+    let top, lift, w;
+    if(phone){ const floor=H-ctaH-6, h=Math.min(W*.62,300); lift=0; w=W-24; top=Math.min(floor-bh, ah*.80+h); plateK.style.height=Math.min(h,top-ah*.42)+'px'; }
+    else { const btn=$('cta').querySelector('.btn').getBoundingClientRect().top; plateK.style.height='auto'; w=Math.min(660,W*.44);
+      const room=oy+.2125*ah-document.querySelector('.hero-title').getBoundingClientRect().bottom+2;   // keep the tree out of the title
+      top=btn+6-bh; lift=Math.max(0,Math.min(H*.07, deck+H*.06-top, room)); top=Math.max(top, deck-lift+H*.045); }
+    plateK.style.width=w+'px'; plateK.style.left=(W-w)/2+'px';
+    const ph=plateK.offsetHeight, clip=top+bh*.35; $('bayK').style.height=clip+'px'; plateK.style.top=(top+4-ph)+'px';
+    const rw=Math.max(9,W*.012), xs=phone?[.28,.72]:[.16,.25,.75,.84]; $('thrust').innerHTML=xs.map(f=>{ const x=ox+f*aw; return `<div class="ram" style="left:${x-rw/2}px;width:${rw}px;height:10px"></div><div class="collar" style="left:${x-rw}px;width:${rw*2}px;height:${rw*.9}px"></div>`; }).join('');
+    K={deck,top,lift,grow,slide:clip-(top+4-ph)+6,rw};
+  }
+  function poseBook(p){                        // p: 0 = closed, 1 = drawer fully open
+    const on=p>0, d=ease(Math.min(1,p/.72)), pg=ease(Math.max(0,Math.min(1,(p-.42)/.58)));
+    document.querySelectorAll('.kn').forEach(e=>e.classList.toggle('on',on));
+    const up=-K.lift*d, y=K.deck+(K.top-K.deck)*d;
+    $('whole').style.transform=$('cavity').style.transform=`translateY(${up}px)`;
+    if(!on) return;
+    $('dim').style.opacity=.42*d;
+    $('book').style.transform=`translateY(${y-K.deck}px) scale(${1+(K.grow-1)*d})`;
+    const y0=K.deck+up, len=Math.max(0,y-y0+4);
+    [...$('thrust').children].forEach((e,i)=>e.style.transform = i%2 ? `translateY(${y-K.rw*.75}px)` : `translateY(${y0}px) scaleY(${len/10})`);
+    $('thrust').style.opacity=Math.min(1,d*6);
+    plateK.style.transform=`translateY(${(1-pg)*K.slide}px)`;
   }
 
   /* ═════════ THE MOVEMENT: draws the machine at any point p, 0 to 1 ═════════ */
@@ -320,32 +401,71 @@
     el.style.height=Math.round(phone ? oy+(ph-oy)*k : ph)+'px';
     el.style.transform=`translateX(${side>0?a:W-b}px) scaleX(${b-a})`;
   }
-  function pose(p){
+  /* t is the place in the whole show: 0 opening view, 1 Knowledge, 2 Curiosity.
+     Between 1 and 2 the book closes first, then the doors open. */
+  const SPLIT = CLOSE_BOOK/(CLOSE_BOOK+OPEN_DOORS);
+  function pose(t){
+    const bk = t<=1 ? t : Math.max(0,1-(t-1)/SPLIT), p = t<=1 ? 0 : Math.max(0,(t-1-SPLIT)/(1-SPLIT));
+    poseBook(bk);
     $('whole').style.visibility=p===0?'visible':'hidden';
+    ['doorL','doorR','tower','platebay'].forEach(i=>$(i).style.opacity=p===0&&t>0?0:1);
     const dl=at('doorL',p), dr=at('doorR',p), tw=at('tower',p), pl=at('plate',p), g=at('gears',p);
     doorL.style.transform=`rotateY(${-dl*angL}deg)`; doorR.style.transform=`rotateY(${dr*angR}deg)`;
     slab($('slabL'),geo.wl,dl*angL,1); slab($('slabR'),geo.wr,dr*angR,-1);
     doorL.children[1].style.opacity=dl*.55; doorR.children[1].style.opacity=dr*.55;
     tower.style.transform=`scale(${1+tw*.045})`;
     tower.children[0].style.opacity=Math.min(1,Math.max(dl,dr)*5); tower.children[2].style.opacity=tw*.6;
-    turnGears(g*TAU*.55); spins.forEach(q=>q.el.style.transform=`rotate(${q.from+(q.to-q.from)*g}deg)`); rods.forEach((r,i)=>{ const d=phone?(i?dr:dl):(i<2?dl:dr); r.el.style.transform=`translateX(${r.travel*d}px)`; });
-    if(phone){ plate.style.transform=`perspective(1500px) rotateX(${(1-pl)*-92}deg)`; plate.style.visibility=pl>0?'visible':'hidden'; intro.style.opacity=1-at('doorR',p); }
+    turnGears((g+bk*.5)*TAU*.55); spins.forEach(q=>q.el.style.transform=`rotate(${q.from+(q.to-q.from)*g}deg)`); rods.forEach((r,i)=>{ const d=phone?(i?dr:dl):(i<2?dl:dr); r.el.style.transform=`translateX(${r.travel*d}px)`; });
+    if(phone){ plate.style.transform=`perspective(1500px) rotateX(${(1-pl)*-92}deg)`; plate.style.visibility=pl>0?'visible':'hidden'; intro.style.opacity=t>=1?0:Math.max(0,1-t*2.5); }
     else { plate.style.visibility='visible'; plate.style.transform=`translateX(${-(1-pl)*plate.dataset.slide}px)`; }
   }
   function tick(now){
-    const dt=Math.min(50,now-last); last=now;
-    p += Math.sign(target-p)*Math.min(Math.abs(target-p), dt/DURATION); pose(p);
-    raf = p!==target ? requestAnimationFrame(tick) : 0;
+    const dt=Math.min(50,now-last), dir=Math.sign(goal-t); last=now;
+    const first = dir>0 ? t<1 : t<=1;                         // which half of the show we are in
+    let n = t + dir*dt/(first?OPEN_BOOK:CLOSE_BOOK+OPEN_DOORS);
+    if((goal-n)*dir<=0) n=goal;
+    t=n; pose(t); raf = t!==goal ? requestAnimationFrame(tick) : 0;
+    if(!raf) restAt=now;
   }
-  function go(t){ if(t===target) return; target=t; root.classList.toggle('open',t===1);
-    if(calm.matches){ p=t; pose(p); } else if(!raf){ last=performance.now(); raf=requestAnimationFrame(tick); } }
-  function onScroll(){ const y=scrollY/innerHeight; if(y>.18) go(1); else if(y<.10) go(0); }
+  function go(n){
+    n=Math.max(0,Math.min(LAST,n)); if(n===goal||!ready) return; goal=n;
+    root.classList.toggle('open',n>0); root.classList.toggle('dark',n===2);
+    dots.forEach((d,i)=>d.setAttribute('aria-current',i===n));
+    if(calm.matches){ t=n; pose(t); } else if(!raf){ last=performance.now(); raf=requestAnimationFrame(tick); }
+  }
+  /* ═════════ INPUT: one scroll = one section ═════════ */
+  let restAt=0, wheelAt=-999, wheelSize=0, wheelDir=0;
+  const step=d=>{ if(!raf) go(goal+d); };                     // ignored while the machine is moving
+  addEventListener('wheel',e=>{
+    if(e.ctrlKey) return; e.preventDefault();
+    const now=performance.now(), size=Math.abs(e.deltaY)*(e.deltaMode?30:1), dir=Math.sign(e.deltaY);
+    // Trackpads keep coasting after your fingers lift. Anything that arrives while the machine is
+    // moving, or that trails on from it without a pause, belongs to the scroll that started it.
+    const pause = now-wheelAt>260, push = size>wheelSize*1.8+12 && now-restAt>120, turn = dir!==wheelDir && size>12;
+    wheelAt=now; wheelSize=size; wheelDir=dir;
+    if(raf||size<4) return;
+    if(pause||push||turn) step(dir);
+  },{passive:false});
+  let y0=null, x0=0;
+  addEventListener('touchstart',e=>{ y0 = e.touches.length===1 && !(visualViewport&&visualViewport.scale>1.05) ? e.touches[0].clientY : null; x0=e.touches[0].clientX; },{passive:true});
+  addEventListener('touchmove',e=>{ if(y0===null||e.touches.length>1) return; const d=y0-e.touches[0].clientY, x=x0-e.touches[0].clientX;
+    if(Math.abs(d)>36 && Math.abs(d)>Math.abs(x)){ y0=null; step(Math.sign(d)); } },{passive:true});
+  if(window.visualViewport) visualViewport.addEventListener('resize',()=>root.classList.toggle('zoomed',visualViewport.scale>1.05));
+  addEventListener('keydown',e=>{ if(e.ctrlKey||e.metaKey||e.altKey) return; const onBtn=/^(A|BUTTON)$/.test(document.activeElement.tagName);
+    const d={ArrowDown:1,PageDown:1,ArrowUp:-1,PageUp:-1}[e.key] || (e.key===' '&&!onBtn ? (e.shiftKey?-1:1) : 0);
+    if(d){ e.preventDefault(); step(d); } else if(e.key==='Home') go(0); else if(e.key==='End') go(LAST); });
+  dots.forEach((d,i)=>d.addEventListener('click',()=>go(i)));
 
-  addEventListener('scroll',onScroll,{passive:true});
   let rt; addEventListener('resize',()=>{ clearTimeout(rt); rt=setTimeout(()=>{ if(innerWidth!==W || !phone) layout(); },80); });
   addEventListener('load',layout); if(document.fonts) document.fonts.ready.then(layout);
-  layout(); onScroll();
-  window.__pose=v=>{cancelAnimationFrame(raf);raf=0;p=target=v;root.classList.toggle('open',v>.1);pose(v);};   // test helper: __pose(0.5) in the console
+  layout(); dots[0].setAttribute('aria-current',true);
+
+  // Wait for the picture, then bring in the machine behind it
+  const show=()=>{ if(ready) return; ready=true; layout(); root.classList.add('ready'); };
+  const img=new Image(); img.onload=()=>(img.decode?img.decode().then(show,show):show());
+  img.onerror=()=>{ if(!img.dataset.png){ img.dataset.png=1; img.src='images/ahp-hero.png'; } else show(); };
+  img.src='images/ahp-hero.webp';
+  window.__pose=v=>{cancelAnimationFrame(raf);raf=0;t=goal=v;root.classList.toggle('open',v>0);root.classList.toggle('dark',v>1.2);pose(v);};   // test helper: __pose(1.5) in the console
 })();
 </script>
 </body>
