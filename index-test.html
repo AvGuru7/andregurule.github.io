@@ -138,11 +138,8 @@
   /* ───────── GROWTH: the construction side is finished, piece by piece ───────── */
   .gr{position:absolute; visibility:hidden;} .gr.on{visibility:visible;}
   #grow svg,#grow div{position:absolute;} #grow svg{inset:0; width:100%; height:100%; overflow:visible;}
-  .piece{background:url("images/wing-finished.webp") 0 0/100% 100% no-repeat; will-change:transform;}
+  .piece{background:url("images/wing-growth.webp") 0 0/100% 100% no-repeat; will-change:transform;}
   #wingFront{background:url("images/wing-front.webp") 0 0/100% 100% no-repeat;}        /* the two people and the display stay in front */
-  #lastPiece{filter:drop-shadow(0 0 5px #4fd8ff) drop-shadow(0 0 14px #1fa8ff);}
-  .open #lastDash{animation:march 1.6s linear infinite;} @keyframes march{to{stroke-dashoffset:-22;}}
-  .open #lastFill{animation:breathe 2.6s ease-in-out infinite;} @keyframes breathe{50%{opacity:.35;}}
   #shadeG{inset:0; z-index:4; background:linear-gradient(90deg,rgba(7,13,24,.62),rgba(7,13,24,.30) 42%,rgba(7,13,24,0) 62%);} .phone #shadeG{background:rgba(7,13,24,.06);}
   #bayG{z-index:7; inset:0; overflow:hidden; pointer-events:none;} .phone #bayG{z-index:10; overflow:visible;}
   #plateG{will-change:transform;}
@@ -197,7 +194,7 @@
   .short #cta{gap:40px;} .short .hero-title{font-size:10px; letter-spacing:3px;} .short .btn{width:250px; font-size:11px;}
 
   .kn:not(.on),.vi:not(.on),.le:not(.on),.ld:not(.on),.gr:not(.on),.kn:not(.on) *,.vi:not(.on) *,.le:not(.on) *,.ld:not(.on) *,.gr:not(.on) *{visibility:hidden !important;}   /* a section that is not showing hides all of its parts, even when motion is off and it closes in one jump */
-  @media (prefers-reduced-motion:reduce){ #chev svg,.idle,.quiver,#lastDash,#lastFill{animation:none !important;} }
+  @media (prefers-reduced-motion:reduce){ #chev svg,.idle,.quiver{animation:none !important;} }
 </style>
 </head>
 <body>
@@ -659,21 +656,20 @@
     draw(0); if(calm.matches) return; let lastD=0; const loop=t=>{ if(sec!==5||v<1) return; if(t-lastD>32){ lastD=t; draw(t); } flutter=requestAnimationFrame(loop); }; flutter=requestAnimationFrame(loop);
   }
 
-  // Growth: all positions are in artwork pixels (1672 x 941). WING = area covered by wing-finished.webp, FRONT = wing-front.webp.
-  const WING=[1030,426,1300,672], FRONT=[1108,598,1300,712], COLS=[1034,1115,1192,1268], FOCUS=[1030,425,1392,716];
+  // Growth: all positions are in artwork pixels (1672 x 941). WING = area covered by wing-growth.webp (finished building, then new framing from x 1172), FRONT = wing-front.webp.
+  const WING=[1030,426,1300,672], FRONT=[1108,598,1300,712], COLS=[1034,1103,1172,1300], FOCUS=[1030,425,1392,716];
   const along=(x,P)=>{ let i=0; while(i<P.length-2&&P[i+1][0]<x) i++; const [a,b]=[P[i],P[i+1]]; return a[1]+(b[1]-a[1])*(x-a[0])/(b[0]-a[0]); };
   const ROOF=[[1030,424],[1070,431],[1120,440],[1160,454],[1180,461],[1220,478],[1260,497],[1300,511]], BAND=[[1030,579],[1160,592],[1240,602],[1300,609]];
-  const PIECES=[2,1,0].flatMap(row=>[0,1,2].map(c=>{ const a=COLS[c], b=COLS[c+1], T=x=>row===0?along(x,ROOF)-1:row===1?along(x,ROOF)+29:along(x,BAND), B=x=>row===0?along(x,ROOF)+29:row===1?along(x,BAND):672, m=(a+b)/2;
-    return [[a,T(a)],[m,T(m)],[b,T(b)],[b,B(b)],[m,B(m)],[a,B(a)]]; }));          // ground floor first, then upstairs, then the roof
-  const TIP='M1270 503L1300 513L1340 523L1378 536Q1385 545 1371 553Q1350 561 1324 565L1327 600L1337 652L1350 661H1296V618L1290 613H1270Z';   // the piece that stays a blueprint
+  const PIECES=[[2,0],[2,1],[1,0],[1,1],[0,0],[0,1],[2,2],[1,2],[0,2]].map(([row,c])=>{ const a=COLS[c], b=COLS[c+1], T=x=>row===0?along(x,ROOF)-1:row===1?along(x,ROOF)+29:along(x,BAND), B=x=>row===0?along(x,ROOF)+29:row===1?along(x,BAND):672, m=(a+b)/2;
+    return [[a,T(a)],[m,T(m)],[b,T(b)],[b,B(b)],[m,B(m)],[a,B(a)]]; });          // [row, bay]: six finished pieces from the ground up, then three pieces of new framing in the last bay
   let Z={};
   function layoutGrow(aw,ah,ox,oy,ph,ctaH){
     const k=aw/1672, g=$('grow').style, pg=$('plateG'), head=document.querySelector('.hero-title').getBoundingClientRect().bottom, btn=$('cta').querySelector('.btn').getBoundingClientRect().top;
     g.left=ox-$('whole').offsetLeft+'px'; g.top=oy+'px'; g.width=aw+'px'; g.height=ah+'px';
     const at=([a,b,c,d])=>`left:${a/16.72}%;top:${b/9.41}%;width:${(c-a)/16.72}%;height:${(d-b)/9.41}%`;
-    $('grow').innerHTML=`<svg viewBox="0 0 1672 941" preserveAspectRatio="none"><g id="lastPiece"><path id="lastFill" d="${TIP}" fill="#38c4ff" opacity=".12"/><path id="lastDash" d="${TIP}" fill="none" stroke="#d9f8ff" stroke-width="2.2" stroke-dasharray="7 4" stroke-linejoin="round"/></g></svg>`
-      +PIECES.map(P=>`<div class="piece" style="${at(WING)};clip-path:polygon(${P.map(([x,y])=>`${((x-WING[0])/2.70).toFixed(2)}% ${((y-WING[1])/2.46).toFixed(2)}%`).join(',')})"></div>`).join('')
-      +`<svg viewBox="0 0 1672 941" preserveAspectRatio="none"><g id="cables" stroke-linecap="round">${PIECES.map(()=>`<g><path stroke="#1c2430" stroke-width="2.6" fill="none"/><path stroke="#b9c6d4" stroke-width="1.1" fill="none"/></g>`).join('')}</g><g id="seams" fill="none" stroke="#ffe9a8" stroke-width="2.4" stroke-linejoin="round">${PIECES.map(P=>`<path d="M${P.map(q=>q.join(' ')).join('L')}Z"/>`).join('')}</g></svg><div id="wingFront" style="${at(FRONT)}"></div>`;
+    $('grow').innerHTML=`<svg viewBox="0 0 1672 941" preserveAspectRatio="none"><g id="cables" stroke-linecap="round">${PIECES.map(()=>`<g><path stroke="#1c2430" stroke-width="2.6" fill="none"/><path stroke="#b9c6d4" stroke-width="1.1" fill="none"/></g>`).join('')}</g></svg>`      // cables run behind the pieces; pieces overlap by .8 so no hairline shows
+      +PIECES.map(P=>`<div class="piece" style="${at(WING)};clip-path:polygon(${P.map(([x,y],j)=>`${((x+(j>1&&j<4?.8:0)-WING[0])/2.70).toFixed(2)}% ${((y+(j>2?.8:0)-WING[1])/2.46).toFixed(2)}%`).join(',')})"></div>`).join('')
+      +`<svg viewBox="0 0 1672 941" preserveAspectRatio="none"><g id="seams" fill="none" stroke="#ffe9a8" stroke-width="2.4" stroke-linejoin="round">${PIECES.map(P=>`<path d="M${P.map(q=>q.join(' ')).join('L')}Z"/>`).join('')}</g></svg><div id="wingFront" style="${at(FRONT)}"></div>`;
     // how far to move in, and where the text goes
     const fw=(FOCUS[2]-FOCUS[0])*k, fh=(FOCUS[3]-FOCUS[1])*k, sh=$('stage').offsetHeight; let S, fx, fy;
     if(phone){ pg.style.cssText='left:12px; right:12px;'; const top=H-ctaH-10-pg.offsetHeight; pg.style.top=top+'px'; const room=Math.min(top,ph)-head-14; S=Math.max(1,Math.min((W-34)/fw,room/fh)); fx=W*.47; fy=head+7+room/2; S=Math.max(S,(ph-fy)/(ph-oy-(FOCUS[1]+FOCUS[3])/2*k)); }   // move in enough to lift the wing clear of the panel
@@ -683,7 +679,7 @@
     const tx=Math.max(W-(L+ww)*S,Math.min(-L*S,fx-cx*S)), ty=Math.max(hh-hh*S,Math.min(0,fy-cy*S));              // never show past the edge of the picture
     Z={S,tx,ty,L,k,oy,hg:pg.offsetTop+pg.offsetHeight+30};
   }
-  function poseGrow(p){                        // p: 0 = as painted, 1 = built up to the last piece
+  function poseGrow(p){                        // p: 0 = as painted, 1 = framed area finished and new framing up
     const on=p>0, w=$('whole').style; document.querySelectorAll('.gr').forEach(e=>e.classList.toggle('on',on)); w.willChange=p===1?'auto':''; if(!on){ w.transformOrigin=''; return; }
     const u=ease(Math.min(1,p/.34)), s=1+(Z.S-1)*u, pl=Math.max(0,Math.min(1,(p-.76)/.24)), pg=$('plateG');
     w.transformOrigin='0 0'; w.transform=`translate(${Z.tx*u+Z.L*(s-1)}px,${Z.ty*u}px) scale(${s})`;
@@ -692,10 +688,9 @@
     PIECES.forEach((P,i)=>{ const q=Math.max(0,Math.min(1,(p-.20-i*.052)/.17)), after=Math.max(0,Math.min(1,(p-.20-i*.052-.17)/.07)), land=q>=1;
       const y=-HIGH*Math.pow(1-q,2.4);                                        // lowered quickly, then eased into place
       el[i].style.transform=`translateY(${y*Z.k}px)`; el[i].style.visibility=q>0?'visible':'hidden';
-      const a=P[0][0]+14, b=P[2][0]-14, ya=along(a,P.slice(0,3))+y, yb=along(b,P.slice(0,3))+y, m=(a+b)/2, hook=Math.min(ya,yb)-26-after*420, d=`M${m} ${-200}V${hook}M${m} ${hook}L${a} ${ya-after*420}M${m} ${hook}L${b} ${yb-after*420}`;
+      const a=P[0][0]+14, b=P[2][0]-(P[2][0]===COLS[3]?44:14), ya=along(a,P.slice(0,3))+y, yb=along(b,P.slice(0,3))+y, m=(a+b)/2, hook=Math.min(ya,yb)-26-after*420, d=`M${m} ${-200}V${hook}M${m} ${hook}L${a} ${ya-after*420}M${m} ${hook}L${b} ${yb-after*420}`;
       ca[i].style.display=q>0&&after<1?'':'none'; [...ca[i].children].forEach(c=>c.setAttribute('d',d));
       se[i].style.opacity=land?Math.max(0,1-(p-.20-i*.052-.17)/.09):0; });
-    $('lastPiece').style.opacity=Math.max(0,Math.min(1,(p-.80)/.12));
     pg.style.visibility=pl>0?'visible':'hidden';
     if(phone) pg.style.transform=`perspective(1500px) rotateX(${(1-ease(pl))*-92}deg)`; else pg.style.transform=`translateY(${-Z.hg*Math.pow(1-pl,2.6)}px)`;   // desktop: lowered on the same kind of cables
   }
