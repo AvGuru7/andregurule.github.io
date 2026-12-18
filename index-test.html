@@ -124,13 +124,24 @@
   .phone #bayL{z-index:10;} .phone #plateL{padding:min(4vw,16px) min(6.8vw,28px);} .phone #plateL h2{font-size:min(6.2vw,36px); white-space:nowrap;}
   .short #plateL{padding:12px 28px;}
 
+  /* ───────── LEADERSHIP: leaves gather into two people ───────── */
+  .ld{position:absolute; visibility:hidden;} .ld.on{visibility:visible;}
+  #skyUp,#skyVeil{left:0; right:0;} #skyUp{background-color:#0159bd; background-repeat:no-repeat;}      /* extra sky above the picture, for when the view tilts up */
+  #shadeD{inset:0; z-index:4; background:linear-gradient(rgba(7,13,24,.08),rgba(7,13,24,.14) 45%,rgba(7,13,24,.42));}
+  #leaves{z-index:5; left:0; top:0; pointer-events:none;}
+  #bayD{z-index:7; inset:0; pointer-events:none;} .phone #bayD{z-index:10;}
+  #plateD{will-change:transform; transform-origin:0 50%; padding:clamp(30px,3.2vw,56px) clamp(24px,2.1vw,38px);}
+  #plateD h2{font-size:clamp(29px,3.1vw,52px); margin-bottom:20px;} #plateD p{font-size:clamp(14px,1.25vw,20px); line-height:1.7;}
+  .phone #plateD{transform-origin:50% 100%; padding:min(4vw,18px) min(6.8vw,28px);} .phone #plateD h2{font-size:clamp(21px,6.4vw,38px); margin-bottom:8px;} .phone #plateD p{font-size:clamp(13px,3.6vw,18px); line-height:1.45;}
+  .short #plateD{padding:14px 24px;} .short #plateD h2{font-size:24px; margin-bottom:8px;} .short #plateD p{font-size:13px; line-height:1.45;}
+
   /* ───────── SECTION DOTS ───────── */
   #dots{position:fixed; right:clamp(4px,.9vw,16px); top:50%; transform:translateY(-50%); z-index:6; display:flex; flex-direction:column;}
   #dots button{width:26px; height:26px; border:0; background:none; cursor:pointer; display:grid; place-items:center;}
   #dots button::before{content:''; width:9px; height:9px; border-radius:50%; background:rgba(245,240,230,.85); border:2px solid var(--navy); box-shadow:0 0 0 1px rgba(245,240,230,.5); transition:background .3s, transform .3s;}
   #dots button[aria-current="true"]::before{background:var(--gold-hi); transform:scale(1.35);}
   #dots button:focus-visible{outline:2px solid var(--gold-hi);}
-  .phone #dots{right:0; top:24vw; transform:none;}
+  .phone #dots{right:0; top:22vw; transform:none;} .phone #dots button{height:23px;}
 
   /* ───────── LAYER 4: NAME, BUTTONS (always on screen) ───────── */
   #topbar{position:fixed; top:0; left:0; right:0; z-index:5; text-align:center; pointer-events:none;
@@ -222,9 +233,19 @@
   </section></div>
   <div class="le" id="cart" aria-hidden="true"><svg viewBox="0 0 230 123.3"></svg><img src="images/workshop-group.webp" alt="" width="1240" height="665"></div>
 
+  <!-- LEADERSHIP -->
+  <div class="ld" id="shadeD" aria-hidden="true"></div>
+  <canvas class="ld" id="leaves" aria-hidden="true"></canvas>
+  <div class="ld" id="bayD"><section id="plateD" class="plate" aria-hidden="true">
+    <i></i><i></i><i></i><i></i>
+    <div class="eyebrow">The Living Structure</div>
+    <h2>Leadership cultivates potential</h2>
+    <p>Great leadership creates the conditions in which individuals and teams can develop, contribute and thrive.</p>
+  </section></div>
+
   <div class="panel" id="doorL" aria-hidden="true"><div class="face"></div><div class="shade"></div><div class="back"></div></div>
   <div class="panel" id="doorR" aria-hidden="true"><div class="face"></div><div class="shade"></div><div class="back"></div></div>
-  <div class="panel" id="whole" aria-hidden="true"><div class="face"></div><div id="pave"></div></div>
+  <div class="panel" id="whole" aria-hidden="true"><div class="face"></div><div id="pave"></div><div class="ld" id="skyUp"></div><div class="ld" id="skyVeil"></div></div>
   <div class="le" id="spot" aria-hidden="true"></div>
   <div class="slab" id="slabL" aria-hidden="true"></div><div class="slab" id="slabR" aria-hidden="true"></div>
   <div class="panel" id="tower" aria-hidden="true"><div class="frame"></div><div class="face"></div><div class="glow"></div></div>
@@ -236,8 +257,9 @@
   <h2>Curiosity opens the door</h2><p>Meaningful learning begins with the willingness to question, explore and discover what is possible.</p>
   <h2>Vision gives growth direction</h2><p>A clear vision transforms potential into purpose and gives development a meaningful destination.</p>
   <h2>Learning builds capability</h2><p>Effective learning transforms knowledge into the ability to perform, adapt and solve problems.</p>
+  <h2>Leadership cultivates potential</h2><p>Great leadership creates the conditions in which individuals and teams can develop, contribute and thrive.</p>
 </div>
-<div id="dots" role="group" aria-label="Sections"><button aria-label="Opening view"></button><button aria-label="Knowledge"></button><button aria-label="Curiosity"></button><button aria-label="Vision"></button><button aria-label="Learning"></button></div>
+<div id="dots" role="group" aria-label="Sections"><button aria-label="Opening view"></button><button aria-label="Knowledge"></button><button aria-label="Curiosity"></button><button aria-label="Vision"></button><button aria-label="Learning"></button><button aria-label="Leadership"></button></div>
 
 <header id="topbar"><h1 class="hero-name">Andre Gurule</h1><div class="hero-title">Learning &amp; Development Strategist</div></header>
 <nav id="cta">
@@ -253,7 +275,7 @@
   const ART_POS_Y = 0.65;             // same vertical crop as the live homepage
   const CUT_LEFT = 0.40, CUT_RIGHT = 0.60;   // where the artwork splits (0 = left edge, 1 = right edge)
   const DOOR_REST = { desktop:.055, phone:.10 };  // share of each side the open door still covers
-  const OPEN_BOOK = 1500, CLOSE_BOOK = 850, OPEN_DOORS = 1700, OPEN_PANE = 1800, CLOSE_PANE = 1000, OPEN_CART = 1900, CLOSE_CART = 1050;   // milliseconds
+  const OPEN_BOOK = 1500, CLOSE_BOOK = 850, OPEN_DOORS = 1700, OPEN_PANE = 1800, CLOSE_PANE = 1000, OPEN_CART = 1900, CLOSE_CART = 1050, OPEN_LEAD = 2800, CLOSE_LEAD = 1300;   // milliseconds
   /* Each movement runs between two points of the sequence (0 = start, 1 = end).
      To add a movement later: add a line here, then use it in pose(). */
   const MOVES = {
@@ -263,7 +285,7 @@
 
   const $ = id => document.getElementById(id), root = document.documentElement;
   const stage=$('stage'), machine=$('machine'), plate=$('plate'), bayBox=$('platebay'), doorL=$('doorL'), doorR=$('doorR'), tower=$('tower'), intro=$('phone-intro'), plateK=$('plateK'), dots=[...$('dots').children];
-  const LAST = dots.length-1;          // sections: 0 opening view, 1 Knowledge, 2 Curiosity, 3 Vision, 4 Learning
+  const LAST = dots.length-1;          // sections: 0 opening view, 1 Knowledge, 2 Curiosity, 3 Vision, 4 Learning, 5 Leadership
   const calm = matchMedia('(prefers-reduced-motion:reduce)');
   const NS='http://www.w3.org/2000/svg', TAU=Math.PI*2;
   let W,H,phone,moves,gears=[],rods=[],K={},N={},R={},sec=0,v=0,goal=0,raf=0,last=0,ready=false;
@@ -386,7 +408,7 @@
     angL=parkAngle(xl,persp,edge,rest); angR=parkAngle(W-xr,persp,edge,rest);
 
     $('pave').style.backgroundSize=`${aw}px ${ah}px`; $('pave').style.backgroundPosition=`${ox}px ${oy-ph+$('pave').offsetHeight}px`;
-    layoutBook(aw,ah,ox,oy,ctaH); layoutPane(aw,ah,ox,oy,ph,ctaH); layoutCart(aw,ah,ox,oy,ph,ctaH);
+    layoutBook(aw,ah,ox,oy,ctaH); layoutPane(aw,ah,ox,oy,ph,ctaH); layoutCart(aw,ah,ox,oy,ph,ctaH); layoutLead(aw,ah,ox,oy,ph,ctaH);
 
     machine.textContent=''; gears=[]; rods=[]; spins=[];
     const unit=phone?xl/17:Math.min(xl/34,H/46); works(0,xl,0,phone?ph:H,unit); works(xr,W,1,phone?ph:H,unit);
@@ -545,6 +567,72 @@
     const e=$('plateL'); e.style.visibility=pl>0?'visible':'hidden'; e.style.transform=`translateY(${-(1-pl)*(R.ht+6)}px)`;   // lowers from the platform
   }
 
+  // Leadership: two people made of leaves. Each limb is a line of [x, y, thickness]; 100 = the leader's height, y up from the treetop.
+  const BODY=[], limb=(...p)=>{ for(let i=1;i<p.length;i++) BODY.push([p[i-1],p[i]]); };
+  limb([0,79,6.5],[0,74,9],[0,57,7.2],[0,50,7.8]); limb([1,88,3.4],[.5,80,3.6]); limb([1.6,94,6],[2.2,91,5.6]); limb([7,92,1.6],[8.6,91.2,.7]);                 // leader: torso, neck, head, nose
+  limb([3,49,6.6],[6.5,27,4.5],[8,5,2.9]); limb([7.6,2.6,2.6],[16,1.8,1.9]); limb([-3,49,6.6],[-5.5,27,4.5],[-10,5,2.9]); limb([-10.5,2.6,2.6],[-2.5,1.8,1.9]);      // legs
+  limb([5,77,4.8],[21,79.6,3.6],[35,82.6,2.7]); limb([35,82.8,3],[40.5,84,3.1]); limb([41,85,1.7],[51,87.2,1.25]); limb([38,85,1.5],[39.5,88.6,1.1]);                // pointing arm, hand, finger, thumb
+  limb([-5,77,4.6],[-17.5,70.5,3.4],[-29,75,2.5]); limb([-29,75,2.6],[-33,75.4,2.2]);                                                                               // hand on the shoulder
+  { const l=(x,y,r)=>[x-41,y,r];
+    limb(l(0,72,6),l(0,67,8.2),l(0,52,6.6),l(0,46,7.6)); limb(l(1.2,81,3),l(.8,73,3.3)); limb(l(1.6,87,6),l(2.2,84.2,5.4)); limb(l(7.2,85.4,1.5),l(8.7,84.6,.65));   // the other person
+    limb(l(3,45,6.2),l(10,26,4.3),l(10,5,2.8)); limb(l(9.8,2.6,2.5),l(17.5,1.8,1.8)); limb(l(-3,45,6.2),l(-5.5,25,4.3),l(-13.5,7,2.8)); limb(l(-13.8,4,2.5),l(-7,1.8,1.8));
+    limb(l(3,68,4),l(8.5,55,3.1),l(15.5,47.5,2.3)); limb(l(-12,68,5),l(-13,53,5.4)); }                                                                              // arm, backpack
+  const inBody=(x,y)=>{ let m=-99; for(const [a,b] of BODY){ const dx=b[0]-a[0], dy=b[1]-a[1], t=Math.max(0,Math.min(1,((x-a[0])*dx+(y-a[1])*dy)/(dx*dx+dy*dy||1))), d=a[2]+(b[2]-a[2])*t-Math.hypot(x-a[0]-dx*t,y-a[1]-dy*t); if(d>m) m=d; } return m; };
+  // CROWN = top edge of the tree in the artwork, where the leaves come from. GROUND = where the two people stand.
+  const CROWN=[[470,300],[560,255],[650,215],[760,205],[880,205],[1000,215],[1090,245],[1190,310]], GROUND=212, TONES=12;
+  let D={}, flutter=0;
+  function leafList(step,size,loose,foot){
+    let seed=7; const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647, out=[];
+    const add=(x,y,sz,tone,live)=>{ const sx=470+rnd()*720; let i=0; while(CROWN[i+1][0]<sx) i++; const [a,b]=[CROWN[i],CROWN[i+1]], top=a[1]+(b[1]-a[1])*(sx-a[0])/(b[0]-a[0]);
+      out.push({x,y,sz:sz*size,tone:Math.max(0,Math.min(TONES-1,Math.round(tone*(TONES-1)))),rot:rnd()*6.3,spin:(rnd()-.5)*9,sx,sy:top+10+rnd()*62,wait:.10+Math.max(0,y)/100*.20+rnd()*.17,ph:rnd()*6.3,turn:3+rnd()*2.5,R:.5+rnd(),live}); };
+    for(const pass of [0,1]){ const p=[]; for(let y=0;y<101;y+=step) for(let x=-64;x<54;x+=step){ const px=x+(rnd()-.5)*step, py=y+(rnd()-.5)*step, d=inBody(px,py); if(d>.35&&(!pass||rnd()>.5)) p.push([px,py,d]); }
+      p.sort(()=>rnd()-.5); p.forEach(([x,y,d])=>{ const nx=inBody(x+1.2,y)-inBody(x-1.2,y), ny=inBody(x,y+1.2)-inBody(x,y-1.2);
+        add(x,y,Math.min(1,.5+d*.16)*(.8+rnd()*.45),(pass?.52:.24)-(nx*.5+ny*.55)*.14+y/100*.10+(rnd()-.5)*.34,pass&&rnd()<.10); }); }
+    for(let i=0;i<loose;i++){ const q=rnd(), a=q*2.6+(rnd()<.5?3.1:0), w=34+q*34+rnd()*9, x=-18+Math.cos(a)*w*1.25, y=4+q*70+rnd()*8; if(inBody(x,y)<-4&&y<92&&!(x>28&&y>72)) add(x,y,.6+rnd()*.5,.35+rnd()*.5,true); }
+    for(let i=0;i<foot;i++) add(-60+rnd()*82,-2.2-rnd()*3.4,.9+rnd()*.5,.2+rnd()*.6,false);
+    return out;
+  }
+  function layoutLead(aw,ah,ox,oy,ph,ctaH){
+    const k=aw/1672, pd=$('plateD'), head=document.querySelector('.hero-title').getBoundingClientRect().bottom, shift=phone?ah*.30:H*.35, crop=Math.max(0,-oy), fade=95*k;
+    const gy=oy+GROUND*k+shift, U=(gy-head-(phone?8:16))/101, cx=ox+(phone?846:H<520?760:800)*k, tip=gy-87*U;
+    const a=$('skyUp').style, b=$('skyVeil').style, art=getComputedStyle($('doorL').firstElementChild).backgroundImage;
+    a.top=-shift-2+'px'; a.height=shift+3+'px'; a.backgroundImage=art; a.backgroundSize=`${aw}px ${ah}px`; a.backgroundPosition=`${ox-$('whole').offsetLeft}px ${shift+2-crop}px`;
+    const z=shift+2-crop; b.top=-shift-2+'px'; b.height=z+fade+'px'; b.background=`linear-gradient(#0159bd,#0169d8 ${z}px,rgba(1,105,216,.86) ${z+fade*.18}px,rgba(1,105,216,.38) ${z+fade*.58}px,rgba(1,105,216,0))`;
+    const btn=$('cta').querySelector('.btn').getBoundingClientRect().top;
+    if(phone){ pd.style.cssText='left:12px; right:12px;'; pd.style.top=(H-ctaH-10-pd.offsetHeight)+'px'; }
+    else { const x=cx+52*U+Math.max(18,W*.02), w=Math.min(W*.25,430,W-x-Math.max(34,W*.03)); pd.style.cssText=`left:${x}px; width:${Math.max(w,Math.min(250,W-x-40))}px;`;      // the arm points at the headline
+      pd.style.top=Math.max(head+10,Math.min(tip-pd.offsetHeight*.24,btn-16-pd.offsetHeight))+'px'; }
+    // canvas and ready-made leaf pictures, one per shade
+    const dpr=Math.min(2,devicePixelRatio||1), c=$('leaves'), cw=W, ch=$('stage').offsetHeight; c.width=cw*dpr; c.height=(phone?ph:ch)*dpr; c.style.width=cw+'px'; c.style.height=(phone?ph:ch)+'px';
+    const S=(phone?3.7:3.3)*U, box=Math.ceil(S*3.2*dpr), ramp=[[26,52,14],[52,86,18],[98,126,22],[168,172,26],[228,214,38],[250,238,92]];
+    const col=t=>{ t=Math.max(0,Math.min(.999,t))*5; const i=t|0, f=t-i; return ramp[i].map((v,j)=>Math.round(v+(ramp[i+1][j]-v)*f)); };
+    const art2=Array.from({length:TONES},(_,n)=>{ const e=document.createElement('canvas'); e.width=e.height=box; const g=e.getContext('2d'), q0=S*dpr, t=n/(TONES-1); g.translate(box/2,box/2); g.beginPath(); g.moveTo(-q0*.75,0);
+      [[-1.28,.72],[-.62,.92],[0,1],[.62,.92],[1.28,.72]].forEach(([q,l])=>{ const p=(R,A)=>[R*Math.cos(A),R*Math.sin(A)], L=q0*l; g.lineTo(...p(q0*.34,q-.36)); g.quadraticCurveTo(...p(L*.95,q-.24),...p(L*1.08,q)); g.quadraticCurveTo(...p(L*.95,q+.24),...p(q0*.34,q+.36)); });
+      g.closePath(); g.fillStyle=`rgb(${col(t)})`; g.fill(); g.lineWidth=Math.max(.6,q0*.07); g.strokeStyle=`rgba(${col(t-.28)},.75)`; g.stroke(); g.beginPath(); g.moveTo(-q0*.5,0); g.lineTo(q0*.7,0); g.stroke(); return e; });
+    // dark leafy core with a soft glow, so the shapes stay solid
+    const core=document.createElement('canvas'), bw=130*U, bh=116*U; core.width=bw*dpr; core.height=bh*dpr; const g=core.getContext('2d'); g.scale(dpr,dpr);
+    const fill=(grow,color,blur)=>{ g.fillStyle=color; g.shadowColor=color; g.shadowBlur=blur*dpr; for(const [p,q] of BODY) for(let t=0;t<=1;t+=.05){ g.beginPath(); g.arc((p[0]+(q[0]-p[0])*t+70)*U,bh-(p[1]+(q[1]-p[1])*t+8)*U,Math.max(.2,(p[2]+(q[2]-p[2])*t+grow)*U),0,7); g.fill(); } };
+    g.globalAlpha=.05; fill(1,'rgb(255,250,190)',U*5); g.globalAlpha=1; fill(-.5,'rgb(30,54,14)',0);
+    const mode=phone?'p':'d'; if(D.mode!==mode) D.list=phone?leafList(1.75,1,46,44):leafList(1.4,1,80,60);
+    D={...D,mode,k,ox,oy,shift,gy,U,cx,dpr,box,art2,core,bw,bh,still:null};
+  }
+  function drawLeaf(g,l,x,y,size,rot){ const {dpr,box,art2}=D, c=Math.cos(rot)*size, s=Math.sin(rot)*size; g.setTransform(c,s,-s,c,x*dpr,y*dpr); g.drawImage(art2[l.tone],-box/2,-box/2); }
+  function poseLead(p){                        // p: 0 = leaves in the tree, 1 = the two people complete
+    const on=p>0; document.querySelectorAll('.ld').forEach(e=>e.classList.toggle('on',on)); cancelAnimationFrame(flutter); flutter=0; if(!on) return;
+    const {k,ox,oy,shift,gy,U,cx,dpr}=D, u=ease(Math.min(1,p/.50)), pl=ease(Math.max(0,Math.min(1,(p-.72)/.28))), up=(1-u)*shift, pd=$('plateD');
+    $('whole').style.transform=`translateY(${shift*u}px)`; $('skyVeil').style.opacity=Math.min(1,u*5); $('shadeD').style.opacity=u;
+    pd.style.visibility=pl>.02?'visible':'hidden'; pd.style.transform = phone ? `perspective(1500px) rotateX(${(1-pl)*-92}deg)` : `perspective(1800px) rotateY(${(1-pl)*92}deg)`;   // desktop: opens like a page from the fingertip
+    const c=$('leaves'), g=c.getContext('2d'), clear=()=>{ g.setTransform(1,0,0,1,0,0); g.globalAlpha=1; g.clearRect(0,0,c.width,c.height); };
+    const coreAt=a=>{ g.setTransform(dpr,0,0,dpr,0,0); g.globalAlpha=a; g.drawImage(D.core,cx-70*U,gy-up-D.bh+8*U,D.bw,D.bh); g.globalAlpha=1; };
+    clear(); const solid=Math.max(0,Math.min(1,(p-.76)/.16)); if(solid) coreAt(solid);
+    if(p<1){ for(const l of D.list){ const q=(p-l.wait)/.40; if(q<=0) continue; const e=q>=1?1:q*q*(3-2*q), tx=cx+l.x*U, ty=gy-l.y*U, sx=ox+l.sx*k, sy=oy+l.sy*k+shift, sw=(1-e)*e*l.R*U*95, a=l.ph+(1-e)*l.turn;
+        drawLeaf(g,l,sx+(tx-sx)*e+Math.cos(a)*sw,sy+(ty-sy)*e+Math.sin(a)*sw*.7-up,l.sz*Math.min(1,q*6),l.rot+(1-e)*l.spin); } return; }
+    // complete: keep one finished picture, and let only some of the leaves stir
+    if(!D.still){ D.list.forEach(l=>{ if(!l.live) drawLeaf(g,l,cx+l.x*U,gy-l.y*U,l.sz,l.rot); }); D.still=document.createElement('canvas'); D.still.width=c.width; D.still.height=c.height; D.still.getContext('2d').drawImage(c,0,0); }
+    const live=D.list.filter(l=>l.live), draw=t=>{ clear(); g.drawImage(D.still,0,0); for(const l of live){ const w=Math.sin(t/620+l.ph); drawLeaf(g,l,cx+l.x*U+w*U*.35,gy-l.y*U+Math.cos(t/800+l.ph*2)*U*.35,l.sz,l.rot+w*.28); } };
+    draw(0); if(calm.matches) return; let lastD=0; const loop=t=>{ if(sec!==5||v<1) return; if(t-lastD>32){ lastD=t; draw(t); } flutter=requestAnimationFrame(loop); }; flutter=requestAnimationFrame(loop);
+  }
+
   /* ═════════ THE MOVEMENT: draws the machine at any point p, 0 to 1 ═════════ */
   const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
   const at=(name,p)=>{ const [a,b]=moves[name]; return ease(Math.min(1,Math.max(0,(p-a)/(b-a)))); };
@@ -558,11 +646,11 @@
   }
   /* Only one section is ever open: sec = which one (0 = none), v = how far open it is, 0 to 1.
      To move, the open section closes, then the chosen one opens. Nothing in between runs. */
-  const TIME = { 1:{open:OPEN_BOOK, swap:CLOSE_BOOK}, 2:{open:OPEN_DOORS, swap:OPEN_DOORS}, 3:{open:OPEN_PANE, swap:CLOSE_PANE}, 4:{open:OPEN_CART, swap:CLOSE_CART} };   // swap = when trading places with another section
+  const TIME = { 1:{open:OPEN_BOOK, swap:CLOSE_BOOK}, 2:{open:OPEN_DOORS, swap:OPEN_DOORS}, 3:{open:OPEN_PANE, swap:CLOSE_PANE}, 4:{open:OPEN_CART, swap:CLOSE_CART}, 5:{open:OPEN_LEAD, swap:CLOSE_LEAD} };   // swap = when trading places with another section
   function pose(){
     const bk = sec===1 ? v : 0, p = sec===2 ? v : 0;
     const vi = sec===3 ? v : 0;
-    dim(0); poseBook(bk); posePane(vi); const le = sec===4 ? v : 0; poseCart(le);
+    dim(0); poseBook(bk); posePane(vi); const le = sec===4 ? v : 0; poseCart(le); poseLead(sec===5 ? v : 0);
     $('whole').style.visibility=p===0?'visible':'hidden';
     ['doorL','doorR','tower','platebay'].forEach(i=>$(i).style.opacity=p===0&&sec&&v>0?0:1);
     const dl=at('doorL',p), dr=at('doorR',p), tw=at('tower',p), pl=at('plate',p), g=at('gears',p);
