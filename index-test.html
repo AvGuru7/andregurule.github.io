@@ -135,13 +135,28 @@
   .phone #plateD{transform-origin:50% 100%; padding:min(4vw,18px) min(6.8vw,28px);} .phone #plateD h2{font-size:clamp(21px,6.4vw,38px); margin-bottom:8px;} .phone #plateD p{font-size:clamp(13px,3.6vw,18px); line-height:1.45;}
   .short #plateD{padding:14px 24px;} .short #plateD h2{font-size:24px; margin-bottom:8px;} .short #plateD p{font-size:13px; line-height:1.45;}
 
+  /* ───────── GROWTH: the construction side is finished, piece by piece ───────── */
+  .gr{position:absolute; visibility:hidden;} .gr.on{visibility:visible;}
+  #grow svg,#grow div{position:absolute;} #grow svg{inset:0; width:100%; height:100%; overflow:visible;}
+  .piece{background:url("images/wing-finished.webp") 0 0/100% 100% no-repeat; will-change:transform;}
+  #wingFront{background:url("images/wing-front.webp") 0 0/100% 100% no-repeat;}        /* the two people and the display stay in front */
+  #lastPiece{filter:drop-shadow(0 0 5px #4fd8ff) drop-shadow(0 0 14px #1fa8ff);}
+  .open #lastDash{animation:march 1.6s linear infinite;} @keyframes march{to{stroke-dashoffset:-22;}}
+  .open #lastFill{animation:breathe 2.6s ease-in-out infinite;} @keyframes breathe{50%{opacity:.35;}}
+  #shadeG{inset:0; z-index:4; background:linear-gradient(90deg,rgba(7,13,24,.62),rgba(7,13,24,.30) 42%,rgba(7,13,24,0) 62%);} .phone #shadeG{background:rgba(7,13,24,.06);}
+  #bayG{z-index:7; inset:0; overflow:hidden; pointer-events:none;} .phone #bayG{z-index:10; overflow:visible;}
+  #plateG{will-change:transform;}
+  #plateG::before,#plateG::after{content:''; position:absolute; bottom:calc(100% + 4px); height:100vh; width:4px; background:linear-gradient(90deg,#2a3340,#c9d4e0 45%,#3c4856);} #plateG::before{left:12%;} #plateG::after{right:12%;}   /* the cables it hangs from */
+  .phone #plateG::before,.phone #plateG::after{display:none;} .phone #plateG{transform-origin:50% 100%; padding:min(4.4vw,20px) min(6.6vw,28px);} .phone #plateG h2{font-size:min(6.2vw,38px); white-space:nowrap;} .phone #plateG .eyebrow{letter-spacing:min(.6vw,3px);}
+  .short #plateG .eyebrow{letter-spacing:2px;}
+
   /* ───────── SECTION DOTS ───────── */
   #dots{position:fixed; right:clamp(4px,.9vw,16px); top:50%; transform:translateY(-50%); z-index:6; display:flex; flex-direction:column;}
   #dots button{width:26px; height:26px; border:0; background:none; cursor:pointer; display:grid; place-items:center;}
   #dots button::before{content:''; width:9px; height:9px; border-radius:50%; background:rgba(245,240,230,.85); border:2px solid var(--navy); box-shadow:0 0 0 1px rgba(245,240,230,.5); transition:background .3s, transform .3s;}
   #dots button[aria-current="true"]::before{background:var(--gold-hi); transform:scale(1.35);}
   #dots button:focus-visible{outline:2px solid var(--gold-hi);}
-  .phone #dots{right:0; top:22vw; transform:none;} .phone #dots button{height:23px;}
+  .phone #dots{right:0; top:22vw; transform:none;} .phone #dots button{height:21px;}
 
   /* ───────── LAYER 4: NAME, BUTTONS (always on screen) ───────── */
   #topbar{position:fixed; top:0; left:0; right:0; z-index:5; text-align:center; pointer-events:none;
@@ -181,7 +196,8 @@
   .short .plate{padding:15px 30px;} .short .plate h2{font-size:24px; margin-bottom:6px;} .short .plate .eyebrow{margin-bottom:5px; font-size:10px;} .short .plate p{font-size:13px; line-height:1.4;}
   .short #cta{gap:40px;} .short .hero-title{font-size:10px; letter-spacing:3px;} .short .btn{width:250px; font-size:11px;}
 
-  @media (prefers-reduced-motion:reduce){ #chev svg,.idle,.quiver{animation:none !important;} }
+  .kn:not(.on),.vi:not(.on),.le:not(.on),.ld:not(.on),.gr:not(.on),.kn:not(.on) *,.vi:not(.on) *,.le:not(.on) *,.ld:not(.on) *,.gr:not(.on) *{visibility:hidden !important;}   /* a section that is not showing hides all of its parts, even when motion is off and it closes in one jump */
+  @media (prefers-reduced-motion:reduce){ #chev svg,.idle,.quiver,#lastDash,#lastFill{animation:none !important;} }
 </style>
 </head>
 <body>
@@ -243,9 +259,18 @@
     <p>Great leadership creates the conditions in which individuals and teams can develop, contribute and thrive.</p>
   </section></div>
 
+  <!-- GROWTH -->
+  <div class="gr" id="shadeG" aria-hidden="true"></div>
+  <div class="gr" id="bayG"><section id="plateG" class="plate" aria-hidden="true">
+    <i></i><i></i><i></i><i></i>
+    <div class="eyebrow">The Unfinished Structure</div>
+    <h2>Growth is never complete</h2>
+    <p>Human potential is not a finished product. It is an ongoing process of learning, reflection and improvement.</p>
+  </section></div>
+
   <div class="panel" id="doorL" aria-hidden="true"><div class="face"></div><div class="shade"></div><div class="back"></div></div>
   <div class="panel" id="doorR" aria-hidden="true"><div class="face"></div><div class="shade"></div><div class="back"></div></div>
-  <div class="panel" id="whole" aria-hidden="true"><div class="face"></div><div id="pave"></div><div class="ld" id="skyUp"></div><div class="ld" id="skyVeil"></div></div>
+  <div class="panel" id="whole" aria-hidden="true"><div class="face"></div><div id="pave"></div><div class="ld" id="skyUp"></div><div class="ld" id="skyVeil"></div><div class="gr" id="grow"></div></div>
   <div class="le" id="spot" aria-hidden="true"></div>
   <div class="slab" id="slabL" aria-hidden="true"></div><div class="slab" id="slabR" aria-hidden="true"></div>
   <div class="panel" id="tower" aria-hidden="true"><div class="frame"></div><div class="face"></div><div class="glow"></div></div>
@@ -258,8 +283,9 @@
   <h2>Vision gives growth direction</h2><p>A clear vision transforms potential into purpose and gives development a meaningful destination.</p>
   <h2>Learning builds capability</h2><p>Effective learning transforms knowledge into the ability to perform, adapt and solve problems.</p>
   <h2>Leadership cultivates potential</h2><p>Great leadership creates the conditions in which individuals and teams can develop, contribute and thrive.</p>
+  <h2>Growth is never complete</h2><p>Human potential is not a finished product. It is an ongoing process of learning, reflection and improvement.</p>
 </div>
-<div id="dots" role="group" aria-label="Sections"><button aria-label="Opening view"></button><button aria-label="Knowledge"></button><button aria-label="Curiosity"></button><button aria-label="Vision"></button><button aria-label="Learning"></button><button aria-label="Leadership"></button></div>
+<div id="dots" role="group" aria-label="Sections"><button aria-label="Opening view"></button><button aria-label="Knowledge"></button><button aria-label="Curiosity"></button><button aria-label="Vision"></button><button aria-label="Learning"></button><button aria-label="Leadership"></button><button aria-label="Growth"></button></div>
 
 <header id="topbar"><h1 class="hero-name">Andre Gurule</h1><div class="hero-title">Learning &amp; Development Strategist</div></header>
 <nav id="cta">
@@ -275,7 +301,7 @@
   const ART_POS_Y = 0.65;             // same vertical crop as the live homepage
   const CUT_LEFT = 0.40, CUT_RIGHT = 0.60;   // where the artwork splits (0 = left edge, 1 = right edge)
   const DOOR_REST = { desktop:.055, phone:.10 };  // share of each side the open door still covers
-  const OPEN_BOOK = 1500, CLOSE_BOOK = 850, OPEN_DOORS = 1700, OPEN_PANE = 1800, CLOSE_PANE = 1000, OPEN_CART = 1900, CLOSE_CART = 1050, OPEN_LEAD = 2800, CLOSE_LEAD = 1300;   // milliseconds
+  const OPEN_BOOK = 1500, CLOSE_BOOK = 850, OPEN_DOORS = 1700, OPEN_PANE = 1800, CLOSE_PANE = 1000, OPEN_CART = 1900, CLOSE_CART = 1050, OPEN_LEAD = 2800, CLOSE_LEAD = 1300, OPEN_GROW = 3200, CLOSE_GROW = 1400;   // milliseconds
   /* Each movement runs between two points of the sequence (0 = start, 1 = end).
      To add a movement later: add a line here, then use it in pose(). */
   const MOVES = {
@@ -285,7 +311,7 @@
 
   const $ = id => document.getElementById(id), root = document.documentElement;
   const stage=$('stage'), machine=$('machine'), plate=$('plate'), bayBox=$('platebay'), doorL=$('doorL'), doorR=$('doorR'), tower=$('tower'), intro=$('phone-intro'), plateK=$('plateK'), dots=[...$('dots').children];
-  const LAST = dots.length-1;          // sections: 0 opening view, 1 Knowledge, 2 Curiosity, 3 Vision, 4 Learning, 5 Leadership
+  const LAST = dots.length-1;          // sections: 0 opening view, 1 Knowledge, 2 Curiosity, 3 Vision, 4 Learning, 5 Leadership, 6 Growth
   const calm = matchMedia('(prefers-reduced-motion:reduce)');
   const NS='http://www.w3.org/2000/svg', TAU=Math.PI*2;
   let W,H,phone,moves,gears=[],rods=[],K={},N={},R={},sec=0,v=0,goal=0,raf=0,last=0,ready=false;
@@ -408,7 +434,7 @@
     angL=parkAngle(xl,persp,edge,rest); angR=parkAngle(W-xr,persp,edge,rest);
 
     $('pave').style.backgroundSize=`${aw}px ${ah}px`; $('pave').style.backgroundPosition=`${ox}px ${oy-ph+$('pave').offsetHeight}px`;
-    layoutBook(aw,ah,ox,oy,ctaH); layoutPane(aw,ah,ox,oy,ph,ctaH); layoutCart(aw,ah,ox,oy,ph,ctaH); layoutLead(aw,ah,ox,oy,ph,ctaH);
+    layoutBook(aw,ah,ox,oy,ctaH); layoutPane(aw,ah,ox,oy,ph,ctaH); layoutCart(aw,ah,ox,oy,ph,ctaH); layoutLead(aw,ah,ox,oy,ph,ctaH); layoutGrow(aw,ah,ox,oy,ph,ctaH);
 
     machine.textContent=''; gears=[]; rods=[]; spins=[];
     const unit=phone?xl/17:Math.min(xl/34,H/46); works(0,xl,0,phone?ph:H,unit); works(xr,W,1,phone?ph:H,unit);
@@ -633,6 +659,47 @@
     draw(0); if(calm.matches) return; let lastD=0; const loop=t=>{ if(sec!==5||v<1) return; if(t-lastD>32){ lastD=t; draw(t); } flutter=requestAnimationFrame(loop); }; flutter=requestAnimationFrame(loop);
   }
 
+  // Growth: all positions are in artwork pixels (1672 x 941). WING = area covered by wing-finished.webp, FRONT = wing-front.webp.
+  const WING=[1030,426,1300,672], FRONT=[1108,598,1300,712], COLS=[1034,1115,1192,1268], FOCUS=[1030,425,1392,716];
+  const along=(x,P)=>{ let i=0; while(i<P.length-2&&P[i+1][0]<x) i++; const [a,b]=[P[i],P[i+1]]; return a[1]+(b[1]-a[1])*(x-a[0])/(b[0]-a[0]); };
+  const ROOF=[[1030,424],[1070,431],[1120,440],[1160,454],[1180,461],[1220,478],[1260,497],[1300,511]], BAND=[[1030,579],[1160,592],[1240,602],[1300,609]];
+  const PIECES=[2,1,0].flatMap(row=>[0,1,2].map(c=>{ const a=COLS[c], b=COLS[c+1], T=x=>row===0?along(x,ROOF)-1:row===1?along(x,ROOF)+29:along(x,BAND), B=x=>row===0?along(x,ROOF)+29:row===1?along(x,BAND):672, m=(a+b)/2;
+    return [[a,T(a)],[m,T(m)],[b,T(b)],[b,B(b)],[m,B(m)],[a,B(a)]]; }));          // ground floor first, then upstairs, then the roof
+  const TIP='M1270 503L1300 513L1340 523L1378 536Q1385 545 1371 553Q1350 561 1324 565L1327 600L1337 652L1350 661H1296V618L1290 613H1270Z';   // the piece that stays a blueprint
+  let Z={};
+  function layoutGrow(aw,ah,ox,oy,ph,ctaH){
+    const k=aw/1672, g=$('grow').style, pg=$('plateG'), head=document.querySelector('.hero-title').getBoundingClientRect().bottom, btn=$('cta').querySelector('.btn').getBoundingClientRect().top;
+    g.left=ox-$('whole').offsetLeft+'px'; g.top=oy+'px'; g.width=aw+'px'; g.height=ah+'px';
+    const at=([a,b,c,d])=>`left:${a/16.72}%;top:${b/9.41}%;width:${(c-a)/16.72}%;height:${(d-b)/9.41}%`;
+    $('grow').innerHTML=`<svg viewBox="0 0 1672 941" preserveAspectRatio="none"><g id="lastPiece"><path id="lastFill" d="${TIP}" fill="#38c4ff" opacity=".12"/><path id="lastDash" d="${TIP}" fill="none" stroke="#d9f8ff" stroke-width="2.2" stroke-dasharray="7 4" stroke-linejoin="round"/></g></svg>`
+      +PIECES.map(P=>`<div class="piece" style="${at(WING)};clip-path:polygon(${P.map(([x,y])=>`${((x-WING[0])/2.70).toFixed(2)}% ${((y-WING[1])/2.46).toFixed(2)}%`).join(',')})"></div>`).join('')
+      +`<svg viewBox="0 0 1672 941" preserveAspectRatio="none"><g id="cables" stroke-linecap="round">${PIECES.map(()=>`<g><path stroke="#1c2430" stroke-width="2.6" fill="none"/><path stroke="#b9c6d4" stroke-width="1.1" fill="none"/></g>`).join('')}</g><g id="seams" fill="none" stroke="#ffe9a8" stroke-width="2.4" stroke-linejoin="round">${PIECES.map(P=>`<path d="M${P.map(q=>q.join(' ')).join('L')}Z"/>`).join('')}</g></svg><div id="wingFront" style="${at(FRONT)}"></div>`;
+    // how far to move in, and where the text goes
+    const fw=(FOCUS[2]-FOCUS[0])*k, fh=(FOCUS[3]-FOCUS[1])*k, sh=$('stage').offsetHeight; let S, fx, fy;
+    if(phone){ pg.style.cssText='left:12px; right:12px;'; const top=H-ctaH-10-pg.offsetHeight; pg.style.top=top+'px'; const room=Math.min(top,ph)-head-14; S=Math.max(1,Math.min((W-34)/fw,room/fh)); fx=W*.47; fy=head+7+room/2; S=Math.max(S,(ph-fy)/(ph-oy-(FOCUS[1]+FOCUS[3])/2*k)); }   // move in enough to lift the wing clear of the panel
+    else { const room=btn-head-34, pw=Math.min(450,W*.31), gap=W*.03; S=Math.max(1,Math.min(W*.54/fw,room/fh)); const left=Math.max(22,(W-pw-gap-fw*S)/2-W*.01); fx=left+pw+gap+fw*S/2; fy=head+17+room/2;
+      pg.style.cssText=`left:${left}px; width:${pw}px;`; pg.style.top=Math.max(head+12,Math.min(btn-14-pg.offsetHeight,fy-pg.offsetHeight*.5))+'px'; }
+    const L=$('whole').offsetLeft, ww=$('whole').offsetWidth, cx=ox+(FOCUS[0]+FOCUS[2])/2*k, cy=oy+(FOCUS[1]+FOCUS[3])/2*k, hh=phone?ph:sh;
+    const tx=Math.max(W-(L+ww)*S,Math.min(-L*S,fx-cx*S)), ty=Math.max(hh-hh*S,Math.min(0,fy-cy*S));              // never show past the edge of the picture
+    Z={S,tx,ty,L,k,oy,hg:pg.offsetTop+pg.offsetHeight+30};
+  }
+  function poseGrow(p){                        // p: 0 = as painted, 1 = built up to the last piece
+    const on=p>0, w=$('whole').style; document.querySelectorAll('.gr').forEach(e=>e.classList.toggle('on',on)); w.willChange=p===1?'auto':''; if(!on){ w.transformOrigin=''; return; }
+    const u=ease(Math.min(1,p/.34)), s=1+(Z.S-1)*u, pl=Math.max(0,Math.min(1,(p-.76)/.24)), pg=$('plateG');
+    w.transformOrigin='0 0'; w.transform=`translate(${Z.tx*u+Z.L*(s-1)}px,${Z.ty*u}px) scale(${s})`;
+    $('shadeG').style.opacity=u;
+    const el=$('grow').querySelectorAll('.piece'), ca=$('cables').children, se=$('seams').children, HIGH=330;
+    PIECES.forEach((P,i)=>{ const q=Math.max(0,Math.min(1,(p-.20-i*.052)/.17)), after=Math.max(0,Math.min(1,(p-.20-i*.052-.17)/.07)), land=q>=1;
+      const y=-HIGH*Math.pow(1-q,2.4);                                        // lowered quickly, then eased into place
+      el[i].style.transform=`translateY(${y*Z.k}px)`; el[i].style.visibility=q>0?'visible':'hidden';
+      const a=P[0][0]+14, b=P[2][0]-14, ya=along(a,P.slice(0,3))+y, yb=along(b,P.slice(0,3))+y, m=(a+b)/2, hook=Math.min(ya,yb)-26-after*420, d=`M${m} ${-200}V${hook}M${m} ${hook}L${a} ${ya-after*420}M${m} ${hook}L${b} ${yb-after*420}`;
+      ca[i].style.display=q>0&&after<1?'':'none'; [...ca[i].children].forEach(c=>c.setAttribute('d',d));
+      se[i].style.opacity=land?Math.max(0,1-(p-.20-i*.052-.17)/.09):0; });
+    $('lastPiece').style.opacity=Math.max(0,Math.min(1,(p-.80)/.12));
+    pg.style.visibility=pl>0?'visible':'hidden';
+    if(phone) pg.style.transform=`perspective(1500px) rotateX(${(1-ease(pl))*-92}deg)`; else pg.style.transform=`translateY(${-Z.hg*Math.pow(1-pl,2.6)}px)`;   // desktop: lowered on the same kind of cables
+  }
+
   /* ═════════ THE MOVEMENT: draws the machine at any point p, 0 to 1 ═════════ */
   const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
   const at=(name,p)=>{ const [a,b]=moves[name]; return ease(Math.min(1,Math.max(0,(p-a)/(b-a)))); };
@@ -646,11 +713,11 @@
   }
   /* Only one section is ever open: sec = which one (0 = none), v = how far open it is, 0 to 1.
      To move, the open section closes, then the chosen one opens. Nothing in between runs. */
-  const TIME = { 1:{open:OPEN_BOOK, swap:CLOSE_BOOK}, 2:{open:OPEN_DOORS, swap:OPEN_DOORS}, 3:{open:OPEN_PANE, swap:CLOSE_PANE}, 4:{open:OPEN_CART, swap:CLOSE_CART}, 5:{open:OPEN_LEAD, swap:CLOSE_LEAD} };   // swap = when trading places with another section
+  const TIME = { 1:{open:OPEN_BOOK, swap:CLOSE_BOOK}, 2:{open:OPEN_DOORS, swap:OPEN_DOORS}, 3:{open:OPEN_PANE, swap:CLOSE_PANE}, 4:{open:OPEN_CART, swap:CLOSE_CART}, 5:{open:OPEN_LEAD, swap:CLOSE_LEAD}, 6:{open:OPEN_GROW, swap:CLOSE_GROW} };   // swap = when trading places with another section
   function pose(){
     const bk = sec===1 ? v : 0, p = sec===2 ? v : 0;
     const vi = sec===3 ? v : 0;
-    dim(0); poseBook(bk); posePane(vi); const le = sec===4 ? v : 0; poseCart(le); poseLead(sec===5 ? v : 0);
+    dim(0); poseBook(bk); posePane(vi); const le = sec===4 ? v : 0; poseCart(le); poseLead(sec===5 ? v : 0); poseGrow(sec===6 ? v : 0);
     $('whole').style.visibility=p===0?'visible':'hidden';
     ['doorL','doorR','tower','platebay'].forEach(i=>$(i).style.opacity=p===0&&sec&&v>0?0:1);
     const dl=at('doorL',p), dr=at('doorR',p), tw=at('tower',p), pl=at('plate',p), g=at('gears',p);
@@ -675,7 +742,7 @@
   }
   function go(n){
     n=Math.max(0,Math.min(LAST,n)); if(n===goal||!ready) return; swapping=goal>0&&n>0; goal=n;
-    root.classList.toggle('open',n>0); root.classList.toggle('dark',n===2);
+    root.classList.toggle('open',n>0); root.classList.toggle('dark',n===2||n===6);
     dots.forEach((d,i)=>d.setAttribute('aria-current',i===n));
     if(calm.matches){ sec=n; v=n?1:0; pose(); } else if(!raf){ last=performance.now(); raf=requestAnimationFrame(tick); }
   }
@@ -716,7 +783,7 @@
   const img=new Image(); img.onload=()=>(img.decode?img.decode().then(show,show):show());
   img.onerror=()=>{ if(!img.dataset.png){ img.dataset.png=1; img.src='images/ahp-hero.png'; } else show(); };
   img.src='images/ahp-hero.webp';
-  window.__show=(n,x)=>{ cancelAnimationFrame(raf); raf=0; sec=goal=n; v=x; root.classList.toggle('open',n>0); root.classList.toggle('dark',n===2); pose(); };   // __show(3,.5) = Vision half open
+  window.__show=(n,x)=>{ cancelAnimationFrame(raf); raf=0; sec=goal=n; v=x; root.classList.toggle('open',n>0); root.classList.toggle('dark',n===2||n===6); pose(); };   // __show(3,.5) = Vision half open
   // test helper for the console: __pose(1.5) = Knowledge closed / Curiosity part open, __pose(1) = Knowledge fully open
   window.__pose=t=>{ cancelAnimationFrame(raf); raf=0; const split=CLOSE_BOOK/(CLOSE_BOOK+OPEN_DOORS);
     if(t<=1){ sec=t?1:0; v=t; } else if(t-1<split){ sec=1; v=1-(t-1)/split; } else { sec=2; v=(t-1-split)/(1-split); }
