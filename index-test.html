@@ -53,6 +53,7 @@
     box-shadow:inset 0 0 0 1px rgba(255,236,196,.8), inset 0 2px 14px rgba(90,60,20,.25), 0 0 0 1px #4d3517, 0 24px 46px rgba(0,0,0,.55);
     padding:clamp(22px,2.5vw,42px); will-change:transform;
   }
+  .plate p{text-wrap:pretty;}
   .plate i{position:absolute; width:13px; height:13px; border-radius:50%; background:radial-gradient(circle at 35% 30%,#f3d9a4,#8d6637 60%,#4d3517); box-shadow:0 1px 2px rgba(0,0,0,.5);}
   .plate i:nth-of-type(1){left:7px;top:7px} .plate i:nth-of-type(2){right:7px;top:7px}
   .plate i:nth-of-type(3){left:7px;bottom:7px} .plate i:nth-of-type(4){right:7px;bottom:7px}
@@ -111,16 +112,20 @@
   #paneFrame{inset:calc(var(--fb,5px)*-1) !important; border:var(--fb,5px) solid #a97c43; border-radius:3px; box-shadow:0 14px 30px rgba(0,0,0,.6), 0 0 0 1px #4d3517, inset 0 0 0 1px rgba(255,226,170,.55);}
   .phone #bayV{z-index:10; right:0; overflow:visible; pointer-events:none;}
 
-  /* ───────── LEARNING: the workshop on rails ───────── */
+  /* ───────── LEARNING: the workshop on a hydraulic lift ───────── */
   .le{position:absolute; visibility:hidden;} .le.on{visibility:visible;}
   #spot{z-index:3; background:url("images/workshop-floor.webp") 0 0/100% 100% no-repeat;}   /* the same floor with nobody on it */
-  #rails{z-index:5; left:0; top:0; width:100%; height:100%;}
+  #lift{z-index:5; left:0; top:0; width:100%; height:100%;}
   #cart{z-index:8; transform-origin:0 0; will-change:transform;}
   #cart svg{position:absolute; left:0; top:0; width:100%; height:100%; overflow:visible;}
   #cart img{position:absolute; left:0; top:0; width:100%; height:100%; display:block;}
   #bayL{z-index:7; left:0; right:0; top:0; bottom:0; pointer-events:none;}
-  #plateL{transform-origin:50% 100%; will-change:transform;}
-  .phone #bayL{z-index:10;} .phone #plateL{transform-origin:50% 0; padding:16px 28px;} .phone #plateL h2{font-size:min(5.5vw,34px); white-space:nowrap;}
+  #plateL{will-change:transform; padding:clamp(18px,1.9vw,32px) clamp(24px,2.2vw,38px);}
+  #plateL::before,#plateL::after{content:''; position:absolute; right:100%; width:var(--arm,40px); height:13px; background:linear-gradient(#e0b874,#a87536 45%,#5d3d17); border:1px solid #3d2a10; box-sizing:border-box;}   /* brackets that hold it to the piston */
+  #plateL::before{top:var(--b1,20%);} #plateL::after{top:var(--b2,70%);}
+  .phone #plateL::before,.phone #plateL::after,#plateL.free::before,#plateL.free::after{display:none;}
+  .phone #bayL{z-index:10;} .phone #plateL{transform-origin:50% 0; padding:min(4vw,16px) min(6.2vw,28px);} .phone #plateL h2{font-size:min(6.2vw,36px); white-space:nowrap;}
+  .short #plateL{padding:12px 28px;}
 
   /* ───────── SECTION DOTS ───────── */
   #dots{position:fixed; right:clamp(4px,.9vw,16px); top:50%; transform:translateY(-50%); z-index:6; display:flex; flex-direction:column;}
@@ -211,7 +216,7 @@
   <div class="vi" id="pane" aria-hidden="true"><div id="paneFrame"></div><div id="paneArt"></div><div id="paneGlow"></div></div>
 
   <!-- LEARNING -->
-  <svg class="le" id="rails" aria-hidden="true"></svg>
+  <svg class="le" id="lift" aria-hidden="true"></svg>
   <div class="le" id="bayL"><section id="plateL" class="plate" aria-hidden="true">
     <i></i><i></i><i></i><i></i>
     <div class="eyebrow">The Learning Spaces</div>
@@ -374,7 +379,7 @@
       const cream=Math.max(64,Math.min(170,(H-ph-ctaH)*.62)); ctaH=Math.round(H-ph-cream); $('cta').style.height=ctaH+'px'; }   // cream strip, then the buttons
     else { aw=Math.max(W,H*ART_RATIO); ah=aw/ART_RATIO; ox=(W-aw)/2; oy=-(ah-H)*ART_POS_Y; ph=$('stage').offsetHeight; }
     const xl=Math.round(ox+CUT_LEFT*aw), xr=Math.round(ox+CUT_RIGHT*aw);
-    [[$('whole'),0,W],[doorL,0,xl],[tower,xl,xr],[doorR,xr,W]].forEach(([el,a,b])=>{
+    [[$('whole'),phone?ox:0,phone?ox+aw:W],[doorL,0,xl],[tower,xl,xr],[doorR,xr,W]].forEach(([el,a,b])=>{
       el.style.left=a+'px'; el.style.width=(b-a)+'px'; el.style.height=ph+'px';
       const f=el.querySelector('.face'); f.style.backgroundSize=`${aw}px ${ah}px`; f.style.backgroundPosition=`${ox-a}px ${oy}px`;
     });
@@ -484,46 +489,69 @@
   }
 
   // Learning: where the workshop group and its empty floor sit in the artwork (pixels, 1672 x 941)
-  const GROUP=[435,589.9,229.8,123.3], SPOT=[420,582,690,726], RAIL=[40,190], DROP=17;     // DROP = platform and wheels below their feet
+  const GROUP=[435,589.9,229.8,123.3], SPOT=[420,582,690,726];
+  const UNDER=131.5, HATCH=[[443,688],[657,688],[673,714],[427,714]];        // underside of the platform (below the top of the group); opening it leaves
+  const CUP=(x,y,w,h)=>{ const e=w*.11; return `M${x-w/2} ${y}V${y+h}A${w/2} ${e} 0 0 0 ${x+w/2} ${y+h}V${y}A${w/2} ${e} 0 0 1 ${x-w/2} ${y}Z`; };   // a round band seen from slightly above
   function layoutCart(aw,ah,ox,oy,ph,ctaH){
-    const k=aw/1672, w=GROUP[2]*k, h=GROUP[3]*k, x0=ox+GROUP[0]*k, y0=oy+GROUP[1]*k, pl=$('plateL');
+    const k=aw/1672, w=GROUP[2]*k, h=GROUP[3]*k, x0=ox+GROUP[0]*k, y0=oy+GROUP[1]*k, pl=$('plateL'), cx0=x0+w/2, A=([x,y])=>[ox+x*k,oy+y*k];
     const sp=$('spot').style; sp.left=ox+SPOT[0]*k+'px'; sp.top=oy+SPOT[1]*k+'px'; sp.width=(SPOT[2]-SPOT[0])*k+'px'; sp.height=(SPOT[3]-SPOT[1])*k+'px';
-    const head=document.querySelector('.hero-title').getBoundingClientRect().bottom, full=h+DROP*k; let S,x1,y1;
-    if(phone){
-      pl.style.cssText='left:12px; right:30px;'; pl.style.top=(head+10)+'px'; const base=ph-9, room=base-(head+10+pl.offsetHeight)+1;
-      S=Math.min((W-34)/w,room/full); x1=(W-w*S)/2; y1=base-full*S;
+    const head=document.querySelector('.hero-title').getBoundingClientRect().bottom, base=oy+703*k, lip=oy+714*k;
+    const bw=phone?Math.max(26,W*.085):Math.max(30,W*.036), gap=phone?14:20; let pan=0, yb;
+    if(phone){                                                              // the picture pans so the lift is centered, then the platform rises straight up
+      pan=Math.min(W/2-cx0,(aw-W)/2);
+      pl.style.cssText='left:12px; right:12px;'; yb=Math.min(H-ctaH-10-pl.offsetHeight-gap, ph+12-pl.offsetHeight-gap, lip-ah*.20);     // below the platform, clear of the tagline
+      pl.style.top=yb+gap+'px';
     } else {
-      const btn=$('cta').querySelector('.btn').getBoundingClientRect().top, base=btn-Math.max(16,H*.045), pw=Math.min(480,W*.31), gap=W*.03;
-      S=Math.min(W*.42/w,(base-head-20)*.74/full); const left=(W-w*S-gap-pw)/2; x1=left; y1=base-full*S;
-      pl.style.cssText=`left:${left+w*S+gap}px; width:${pw}px;`; pl.style.top=Math.max(head+16,y1+h*S*.5-pl.offsetHeight*.55)+'px';
+      const btn=$('cta').querySelector('.btn').getBoundingClientRect().top, arm=Math.max(22,W*.02), left=cx0+bw/2+arm, pw=Math.min(470,W*.33);
+      pl.style.cssText=`left:${left}px; width:${pw}px;`; pl.style.setProperty('--arm',arm+'px'); pl.style.transformOrigin=`${cx0-left}px 50%`;
+      const ht=pl.offsetHeight; yb=Math.min(btn-12-ht-gap, lip-H*.17); const fits=yb-head>H*.30;
+      if(!fits) yb=lip-H*.20;                                               // very short screens: the panel sits beside the group instead of under it
+      const S0=Math.min((yb-head-12)/(UNDER*k),W*.40/w);
+      if(!fits){ const l2=cx0+w*S0*.55+14; pl.style.left=l2+'px'; pl.style.transformOrigin='0 50%'; pl.style.top=Math.max(head+8,btn-10-ht)+'px'; } else pl.style.top=yb+gap+'px';
     }
+    const free=phone||!(yb-head>0&&pl.style.transformOrigin[0]!=='0'), top=pl.offsetTop, b1=pl.offsetHeight*.17, b2=Math.max(b1+34,Math.min(pl.offsetHeight*.72,base-bw*.75-top)); pl.classList.toggle('free',free);
+    if(!free){ pl.style.setProperty('--b1',b1+'px'); pl.style.setProperty('--b2',b2+'px'); }       // both brackets grip the piston above the hatch
+    const S=Math.min((yb-head-(phone?8:12))/(UNDER*k),(phone?W*.86:W*.40)/w);
     const c=$('cart').style; c.left=c.top=0; c.width=w*S+'px'; c.height=h*S+'px';                 // laid out at full size so it stays sharp
-    // Rolling straight ahead = growing away from one vanishing point
-    R={k,w,h,S,x0,y0,vx:(S*x0-x1)/(S-1),vy:(S*y0-y1)/(S-1)};
-    const wheel=x=>`<g transform="translate(${x} 135)"><circle r="5.2" fill="#2a3340" stroke="#0c1118" stroke-width=".8"/><circle r="3.4" fill="#8296b2"/><g class="spoke"><path d="M-3 0H3M0 -3V3" stroke="#2a3340" stroke-width="1"/></g><circle r="1.1" fill="#d8b273"/></g>`;
-    $('cart').querySelector('svg').innerHTML=`<g id="deckTop"><ellipse cx="115" cy="140" rx="128" ry="5" fill="#04070c" opacity=".55"/>${wheel(RAIL[0])}${wheel(RAIL[1])}
-      <path d="M8 98H222L238 124H-8Z" fill="#d98a45"/><path d="M8 98H222L238 124H-8Z" fill="url(#dg)"/><path d="M5 103H225M1.5 109H228.5M-2.5 116H232.5" stroke="#9c5a26" stroke-width=".5" opacity=".7"/>
+    R={k,w,S,cx0,pan,ya:y0+UNDER*k,yb,base,lip,bw,clamps:free?[]:[b1,b2].map(q=>top+pl.clientTop+q+6)};
+    $('cart').querySelector('svg').innerHTML=`<g id="deckTop"><path d="M8 98H222L238 124H-8Z" fill="#d98a45"/><path d="M8 98H222L238 124H-8Z" fill="url(#dg)"/><path d="M5 103H225M1.5 109H228.5M-2.5 116H232.5" stroke="#9c5a26" stroke-width=".5" opacity=".7"/>
       <rect x="-8" y="124" width="246" height="7.5" rx=".8" fill="url(#bz)" stroke="#3d2a10" stroke-width=".6"/>${[0,1,2,3,4,5,6].map(i=>`<circle cx="${-2+i*39}" cy="127.7" r="1.2" fill="#f3d9a4" stroke="#4d3517" stroke-width=".4"/>`).join('')}
       <g fill="#3a1d08" opacity=".32"><ellipse cx="22" cy="121" rx="22" ry="1.6"/><ellipse cx="72" cy="113" rx="15" ry="1.8"/><ellipse cx="108" cy="122" rx="24" ry="1.6"/><ellipse cx="146" cy="105" rx="15" ry="1.4"/><ellipse cx="184" cy="104" rx="25" ry="2"/><ellipse cx="214" cy="116" rx="17" ry="1.7"/></g></g>
       <defs><linearGradient id="dg" x2="0" y2="1"><stop stop-color="#7a431a" stop-opacity=".55"/><stop offset="1" stop-color="#ffb870" stop-opacity=".25"/></linearGradient><linearGradient id="bz" x2="0" y2="1"><stop stop-color="#e0b874"/><stop offset=".45" stop-color="#a87536"/><stop offset="1" stop-color="#5d3d17"/></linearGradient></defs>`;
-    $('rails').innerHTML=`<defs><linearGradient id="rl"><stop stop-color="#4b5a6d"/><stop offset=".4" stop-color="#e8eef5"/><stop offset="1" stop-color="#5a6a7e"/></linearGradient></defs><path id="ties" fill="#4f3d31" stroke="#15100d"/><path id="rshade" fill="#05080e" opacity=".5"/><path id="rpair" fill="url(#rl)" stroke="#1a2536"/><path id="stops" fill="#a87536" stroke="#3d2a10"/>`;
+    const H4=HATCH.map(A), P=a=>'M'+a.map(q=>q.map(n=>n.toFixed(1)).join(' ')).join('L')+'Z', [a,b,d,e]=H4, t=7*k;
+    const grad=(id,c)=>`<linearGradient id="${id}">${c.map(([o,v])=>`<stop offset="${o}" stop-color="${v}"/>`).join('')}</linearGradient>`;
+    $('lift').innerHTML=`<defs>${grad('gBarrel',[[0,'#18222f'],[.16,'#4a5d78'],[.34,'#a9bcd4'],[.46,'#7f94b0'],[.78,'#2d3c50'],[.93,'#3d4f68'],[1,'#141c27']])}${grad('gRod',[[0,'#4a5767'],[.14,'#9fb0c3'],[.32,'#ffffff'],[.48,'#cfdae6'],[.78,'#64748a'],[.93,'#8fa0b4'],[1,'#3c4856']])}${grad('gBand',[[0,'#3d2a10'],[.16,'#9a6c30'],[.34,'#f3d9a4'],[.5,'#bf8d47'],[.8,'#5d3d17'],[.94,'#80592a'],[1,'#2e1f0b']])}
+      <linearGradient id="gPit" x2="0" y2="1"><stop stop-color="#1c2635"/><stop offset="1" stop-color="#04070c"/></linearGradient><linearGradient id="gFade" x2="0" y2="1"><stop stop-color="#04070c" stop-opacity="0"/><stop offset="1" stop-color="#04070c" stop-opacity=".85"/></linearGradient>
+      <clipPath id="pitClip"><path d="M-3000 -3000H9000V${d[1]}H-3000Z"/></clipPath></defs>
+      <path d="${P(H4)}" fill="url(#gPit)"/><path d="${P([a,b,[b[0]+2*k,b[1]+t],[a[0]-2*k,a[1]+t]])}" fill="#6b3d1a"/><path d="${P([a,[a[0]-2*k,a[1]+t],[e[0]+6*k,e[1]],e])}" fill="#8a5226"/><path d="${P([b,[b[0]+2*k,b[1]+t],[d[0]-6*k,d[1]],d])}" fill="#4d2c12"/>
+      <path d="${P(H4)}" fill="none" stroke="#a97c43" stroke-width="${Math.max(1.5,2*k)}" stroke-linejoin="round"/>
+      <g clip-path="url(#pitClip)"><path id="hose" fill="none" stroke="#1a120c" stroke-width="${bw*.2}" stroke-linecap="round"/><path id="hose2" fill="none" stroke="#7a5a44" stroke-width="${bw*.09}" stroke-linecap="round"/>
+      <path id="rodP" fill="url(#gRod)" stroke="#2a3340" stroke-width=".7"/><path id="b2" fill="url(#gBarrel)" stroke="#0f1620" stroke-width=".8"/><path id="b1" fill="url(#gBarrel)" stroke="#0f1620" stroke-width=".8"/>
+      <g id="bands" fill="url(#gBand)" stroke="#2e1f0b" stroke-width=".8"><path/><path/><path/><path/></g><g id="tops" fill="#c99a56" stroke="#2e1f0b" stroke-width=".8"><ellipse/><ellipse/></g>
+      <rect x="${a[0]}" y="${base-4*k}" width="${b[0]-a[0]}" height="${d[1]-base+4*k}" fill="url(#gFade)"/></g>
+      <g id="clamps" fill="url(#gBand)" stroke="#2e1f0b" stroke-width=".8">${R.clamps.map(()=>'<path/>').join('')}</g>
+      <path d="M${e}L${d}" stroke="#a97c43" stroke-width="${Math.max(1.5,2*k)}"/>`;
   }
-  function poseCart(p){                        // p: 0 = in the building, 1 = rolled out to the visitor
+  function poseCart(p){                        // p: 0 = part of the deck, 1 = raised
     const on=p>0; document.querySelectorAll('.le').forEach(e=>e.classList.toggle('on',on)); if(!on) return;
-    const track=ease(Math.min(1,p/.46)), u=ease(Math.max(0,Math.min(1,(p-.16)/.62))), pl=ease(Math.max(0,Math.min(1,(p-.56)/.44)));
-    const s=1+(R.S-1)*u, at=(gx,gy,q)=>[R.vx+(R.x0+gx*R.k-R.vx)*q, R.vy+(R.y0+gy*R.k-R.vy)*q];
-    const [x,y]=at(0,0,s); $('cart').style.transform=`translate(${x}px,${y}px) scale(${s/R.S})`;
-    $('deckTop').style.opacity=Math.min(1,p/.10);
-    document.querySelectorAll('.spoke').forEach(e=>e.setAttribute('transform',`rotate(${u*540})`));
-    const far=.90, near=far+(R.S*1.16-far)*track, G=140, pt=(gx,q)=>at(gx,G,q).map(n=>n.toFixed(1)).join(' ');
-    const quad=(a,b,q0,q1)=>`M${pt(a,q0)}L${pt(b,q0)}L${pt(b,q1)}L${pt(a,q1)}Z`; let ties='';
-    for(let q=far*1.04;q<near;q*=1.13) ties+=quad(RAIL[0]-13,RAIL[1]+13,q,Math.min(near,q*1.035));
-    $('ties').setAttribute('d',ties);
-    $('rshade').setAttribute('d',RAIL.map(a=>quad(a+1,a+6,far,near)).join(''));
-    $('rpair').setAttribute('d',RAIL.map(a=>quad(a-2.6,a+2.6,far,near)).join(''));
-    $('stops').setAttribute('d',RAIL.map(a=>quad(a-6,a+6,near*.985,near)).join(''));
+    const u=ease(Math.max(0,Math.min(1,(p-.06)/.60))), pl=ease(Math.max(0,Math.min(1,(p-.58)/.42))), pan=R.pan*ease(Math.min(1,p/.55));
+    const s=1+(R.S-1)*u, y=R.ya+(R.yb-R.ya)*u, x=R.cx0+pan;
+    if(R.pan) $('whole').style.transform=`translateX(${pan}px)`;
+    $('spot').style.transform=$('lift').style.transform=`translateX(${pan}px)`;
+    $('cart').style.transform=`translate(${x-R.w*s/2}px,${y-UNDER*R.k*s}px) scale(${s/R.S})`;
+    $('deckTop').style.opacity=Math.min(1,p/.07); $('lift').style.opacity=p<.07?0:1;     // the platform shows before the hatch does
+    // telescoping piston: two barrels and a polished rod share the height
+    const c=R.cx0, w=R.bw*(.62+.38*u), bot=R.lip+w*.3, L=Math.max(0,bot-y), y1=bot-L*.42, y2=bot-L*.74, ch=w*.26;
+    const put=(id,w,t,b)=>$(id).setAttribute('d',CUP(c,t,w,Math.max(0,b-t)));
+    put('b1',w,y1,bot); put('b2',w*.8,y2,y1+2); put('rodP',w*.58,y,y2+2);
+    const B=$('bands').children, T=$('tops').children, band=(e,w,t,h)=>e.setAttribute('d',CUP(c,t,w,h));
+    band(B[0],w*1.2,y1-ch*.5,ch); band(B[1],w*.98,y2-ch*.45,ch*.85); band(B[2],w*1.9,y,ch*.55); band(B[3],w*1.15,y+ch*.55,ch*.7);
+    [[T[0],w*1.2,y1-ch*.5],[T[1],w*.98,y2-ch*.45]].forEach(([e,w,t])=>{ e.setAttribute('cx',c); e.setAttribute('cy',t); e.setAttribute('rx',w/2); e.setAttribute('ry',w*.11); });
+    const hx=c-w*.62, hy=y1+ch*.9, hd=`M${hx} ${hy}C${hx-w*1.5} ${hy-w*.1} ${hx-w*1.3} ${R.lip-w*.4} ${hx-w*.75} ${R.lip+w*.3}`; $('hose').setAttribute('d',hd); $('hose2').setAttribute('d',hd);
+    [...$('clamps').children].forEach((e,i)=>e.setAttribute('d',CUP(c,R.clamps[i]-w*.16,w*1.28,w*.32))); $('clamps').style.opacity=Math.min(1,pl*5);
     dim(.42*u);
-    const e=$('plateL'); e.style.visibility=pl>.03?'visible':'hidden'; e.style.transform=`perspective(1500px) rotateX(${(1-pl)*(phone?92:-92)}deg)`;
+    const e=$('plateL'); e.style.visibility=pl>.03?'visible':'hidden';
+    e.style.transform = phone ? `perspective(1500px) rotateX(${(1-pl)*-92}deg)` : `perspective(1800px) rotateY(${(1-pl)*88}deg)`;   // desktop: swings out from the piston; phone: folds down
   }
 
   /* ═════════ THE MOVEMENT: draws the machine at any point p, 0 to 1 ═════════ */
