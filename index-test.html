@@ -604,14 +604,18 @@
   // CROWN = top edge of the tree in the artwork, where the leaves come from. GROUND = where the two people stand.
   const CROWN=[[470,300],[560,255],[650,215],[760,205],[880,205],[1000,215],[1090,245],[1190,310]], GROUND=212, TONES=12;
   let D={}, flutter=0;
-  function leafList(step,size,loose,foot){
-    let seed=7; const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647, out=[];
+  // The figures: each leaf keeps GAP from its neighbours, so sky shows between them. Raise GAP for fewer leaves.
+  // loose = leaves drifting nearby (only behind the pair, so nothing competes with the pointing arm or muddies the hands); foot = leaves at their feet.
+  const GAP=2.6;
+  function leafList(grow,loose,foot){
+    let seed=11; const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647, pts=[], out=[];
     const add=(x,y,sz,tone,live)=>{ const sx=470+rnd()*720; let i=0; while(CROWN[i+1][0]<sx) i++; const [a,b]=[CROWN[i],CROWN[i+1]], top=a[1]+(b[1]-a[1])*(sx-a[0])/(b[0]-a[0]);
-      out.push({x,y,sz:sz*size,tone:Math.max(0,Math.min(TONES-1,Math.round(tone*(TONES-1)))),rot:rnd()*6.3,spin:(rnd()-.5)*9,sx,sy:top+10+rnd()*62,wait:.10+Math.max(0,y)/100*.20+rnd()*.17,ph:rnd()*6.3,turn:3+rnd()*2.5,R:.5+rnd(),live}); };
-    for(const pass of [0,1]){ const p=[]; for(let y=0;y<101;y+=step) for(let x=-64;x<54;x+=step){ const px=x+(rnd()-.5)*step, py=y+(rnd()-.5)*step, d=inBody(px,py); if(d>.35&&(!pass||rnd()>.5)) p.push([px,py,d]); }
-      p.sort(()=>rnd()-.5); p.forEach(([x,y,d])=>{ const nx=inBody(x+1.2,y)-inBody(x-1.2,y), ny=inBody(x,y+1.2)-inBody(x,y-1.2);
-        add(x,y,Math.min(1,.5+d*.16)*(.8+rnd()*.45),(pass?.52:.24)-(nx*.5+ny*.55)*.14+y/100*.10+(rnd()-.5)*.34,pass&&rnd()<.10); }); }
-    for(let i=0;i<loose;i++){ const q=rnd(), a=q*2.6+(rnd()<.5?3.1:0), w=34+q*34+rnd()*9, x=-18+Math.cos(a)*w*1.25, y=4+q*70+rnd()*8; if(inBody(x,y)<-4&&y<92&&!(x>28&&y>72)) add(x,y,.6+rnd()*.5,.35+rnd()*.5,true); }
+      out.push({x,y,sz,tone:Math.max(0,Math.min(TONES-1,Math.round(tone*(TONES-1)))),rot:rnd()*6.3,spin:(rnd()-.5)*9,sx,sy:top+10+rnd()*62,wait:.10+Math.max(0,y)/100*.20+rnd()*.17,ph:rnd()*6.3,turn:3+rnd()*2.5,R:.5+rnd(),live}); };
+    for(let n=0;n<26000;n++){ const x=-64+rnd()*118, y=rnd()*101, d=inBody(x,y); if(d<.5) continue;
+      const m=GAP*grow*Math.min(1,.62+d*.14)*(y>78?.78:1); if(pts.every(p=>(p[0]-x)**2+(p[1]-y)**2>=Math.min(m,p[3])**2)) pts.push([x,y,d,m]); }      // heads a little tighter
+    for(const [x,y,d] of pts){ const nx=inBody(x+1.2,y)-inBody(x-1.2,y), ny=inBody(x,y+1.2)-inBody(x,y-1.2);
+      add(x,y,Math.min(1.12,.62+d*.11)*(y>78?.86:1)*grow*(.88+rnd()*.28),.50-(nx*.5+ny*.55)*.12+(rnd()-.5)*.42,rnd()<.22); }
+    for(let i=0;i<loose;i++){ const q=rnd(), a=q*2.6+(rnd()<.5?3.1:0), w=34+q*34+rnd()*9, x=-18+Math.cos(a)*w*1.25, y=4+q*70+rnd()*8; if(x<-41&&inBody(x,y)<-4&&y<92) add(x,y,.6+rnd()*.5,.35+rnd()*.5,true); }
     for(let i=0;i<foot;i++) add(-60+rnd()*82,-2.2-rnd()*3.4,.9+rnd()*.5,.2+rnd()*.6,false);
     return out;
   }
@@ -632,12 +636,8 @@
     const art2=Array.from({length:TONES},(_,n)=>{ const e=document.createElement('canvas'); e.width=e.height=box; const g=e.getContext('2d'), q0=S*dpr, t=n/(TONES-1); g.translate(box/2,box/2); g.beginPath(); g.moveTo(-q0*.75,0);
       [[-1.28,.72],[-.62,.92],[0,1],[.62,.92],[1.28,.72]].forEach(([q,l])=>{ const p=(R,A)=>[R*Math.cos(A),R*Math.sin(A)], L=q0*l; g.lineTo(...p(q0*.34,q-.36)); g.quadraticCurveTo(...p(L*.95,q-.24),...p(L*1.08,q)); g.quadraticCurveTo(...p(L*.95,q+.24),...p(q0*.34,q+.36)); });
       g.closePath(); g.fillStyle=`rgb(${col(t)})`; g.fill(); g.lineWidth=Math.max(.6,q0*.07); g.strokeStyle=`rgba(${col(t-.28)},.75)`; g.stroke(); g.beginPath(); g.moveTo(-q0*.5,0); g.lineTo(q0*.7,0); g.stroke(); return e; });
-    // dark leafy core with a soft glow, so the shapes stay solid
-    const core=document.createElement('canvas'), bw=130*U, bh=116*U; core.width=bw*dpr; core.height=bh*dpr; const g=core.getContext('2d'); g.scale(dpr,dpr);
-    const fill=(grow,color,blur)=>{ g.fillStyle=color; g.shadowColor=color; g.shadowBlur=blur*dpr; for(const [p,q] of BODY) for(let t=0;t<=1;t+=.05){ g.beginPath(); g.arc((p[0]+(q[0]-p[0])*t+70)*U,bh-(p[1]+(q[1]-p[1])*t+8)*U,Math.max(.2,(p[2]+(q[2]-p[2])*t+grow)*U),0,7); g.fill(); } };
-    g.globalAlpha=.05; fill(1,'rgb(255,250,190)',U*5); g.globalAlpha=1; fill(-.5,'rgb(30,54,14)',0);
-    const mode=phone?'p':'d'; if(D.mode!==mode) D.list=phone?leafList(1.75,1,46,44):leafList(1.4,1,80,60);
-    D={...D,mode,k,ox,oy,shift,gy,U,cx,dpr,box,art2,core,bw,bh,still:null};
+    const mode=phone?'p':'d'; if(D.mode!==mode) D.list=phone?leafList(1.12,30,36):leafList(1,50,44);
+    D={...D,mode,k,ox,oy,shift,gy,U,cx,dpr,box,art2,still:null};
   }
   function drawLeaf(g,l,x,y,size,rot){ const {dpr,box,art2}=D, c=Math.cos(rot)*size, s=Math.sin(rot)*size; g.setTransform(c,s,-s,c,x*dpr,y*dpr); g.drawImage(art2[l.tone],-box/2,-box/2); }
   function poseLead(p){                        // p: 0 = leaves in the tree, 1 = the two people complete
@@ -646,8 +646,7 @@
     $('whole').style.transform=`translateY(${shift*u}px)`; $('skyVeil').style.opacity=Math.min(1,u*5); $('shadeD').style.opacity=u;
     pd.style.visibility=pl>.02?'visible':'hidden'; pd.style.transform = phone ? `perspective(1500px) rotateX(${(1-pl)*-92}deg)` : `perspective(1800px) rotateY(${(1-pl)*92}deg)`;   // desktop: opens like a page from the fingertip
     const c=$('leaves'), g=c.getContext('2d'), clear=()=>{ g.setTransform(1,0,0,1,0,0); g.globalAlpha=1; g.clearRect(0,0,c.width,c.height); };
-    const coreAt=a=>{ g.setTransform(dpr,0,0,dpr,0,0); g.globalAlpha=a; g.drawImage(D.core,cx-70*U,gy-up-D.bh+8*U,D.bw,D.bh); g.globalAlpha=1; };
-    clear(); const solid=Math.max(0,Math.min(1,(p-.76)/.16)); if(solid) coreAt(solid);
+    clear();
     if(p<1){ for(const l of D.list){ const q=(p-l.wait)/.40; if(q<=0) continue; const e=q>=1?1:q*q*(3-2*q), tx=cx+l.x*U, ty=gy-l.y*U, sx=ox+l.sx*k, sy=oy+l.sy*k+shift, sw=(1-e)*e*l.R*U*95, a=l.ph+(1-e)*l.turn;
         drawLeaf(g,l,sx+(tx-sx)*e+Math.cos(a)*sw,sy+(ty-sy)*e+Math.sin(a)*sw*.7-up,l.sz*Math.min(1,q*6),l.rot+(1-e)*l.spin); } return; }
     // complete: keep one finished picture, and let only some of the leaves stir
