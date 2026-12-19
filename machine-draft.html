@@ -138,7 +138,7 @@
   /* ───────── GROWTH: the construction side is finished, piece by piece ───────── */
   .gr{position:absolute; visibility:hidden;} .gr.on{visibility:visible;}
   #grow svg,#grow div{position:absolute;} #grow svg{inset:0; width:100%; height:100%; overflow:visible;}
-  .piece{background:url("images/wing-growth.webp") 0 0/100% 100% no-repeat; will-change:transform;}
+  #tiles{position:absolute;}
   #wingFront{background:url("images/wing-front.webp") 0 0/100% 100% no-repeat;}        /* the two people and the display stay in front */
   #shadeG{inset:0; z-index:4; background:linear-gradient(90deg,rgba(7,13,24,.62),rgba(7,13,24,.30) 42%,rgba(7,13,24,0) 62%);} .phone #shadeG{background:rgba(7,13,24,.06);}
   #bayG{z-index:7; inset:0; overflow:hidden; pointer-events:none;} .phone #bayG{z-index:10; overflow:visible;}
@@ -673,19 +673,17 @@
   }
 
   // Growth: all positions are in artwork pixels (1672 x 941). WING = area covered by wing-growth.webp (finished building, then new framing from x 1172), FRONT = wing-front.webp.
-  const WING=[1030,426,1300,672], FRONT=[1108,598,1300,712], COLS=[1034,1103,1172,1300], FOCUS=[1030,425,1392,716];
+  // AREA = the part that turns over, GRID = tiles across and down (desktop, phone). Tiles that are only sky are left out.
+  const WING=[1030,426,1300,672], FRONT=[1108,598,1300,712], FOCUS=[1030,425,1392,716], AREA=[1030,420,1300,672], GRID={d:[9,8],p:[6,5]};
   const along=(x,P)=>{ let i=0; while(i<P.length-2&&P[i+1][0]<x) i++; const [a,b]=[P[i],P[i+1]]; return a[1]+(b[1]-a[1])*(x-a[0])/(b[0]-a[0]); };
-  const ROOF=[[1030,424],[1070,431],[1120,440],[1160,454],[1180,461],[1220,478],[1260,497],[1300,511]], BAND=[[1030,579],[1160,592],[1240,602],[1300,609]];
-  const PIECES=[[2,0],[2,1],[1,0],[1,1],[0,0],[0,1],[2,2],[1,2],[0,2]].map(([row,c])=>{ const a=COLS[c], b=COLS[c+1], T=x=>row===0?along(x,ROOF)-1:row===1?along(x,ROOF)+29:along(x,BAND), B=x=>row===0?along(x,ROOF)+29:row===1?along(x,BAND):672, m=(a+b)/2;
-    return [[a,T(a)],[m,T(m)],[b,T(b)],[b,B(b)],[m,B(m)],[a,B(a)]]; });          // [row, bay]: six finished pieces from the ground up, then three pieces of new framing in the last bay
+  const ROOF=[[1030,424],[1070,431],[1120,440],[1160,454],[1180,461],[1220,478],[1260,497],[1300,511]];
+  const pics=['ahp-hero','wing-growth','wing-front'].map(n=>{ const i=new Image(); i.onload=()=>{ if(Z.S) { makeTiles(); if(sec===6) poseGrow(v); } }; i.src=`images/${n}.webp`; return i; });
   let Z={};
   function layoutGrow(aw,ah,ox,oy,ph,ctaH){
     const k=aw/1672, g=$('grow').style, pg=$('plateG'), head=document.querySelector('.hero-title').getBoundingClientRect().bottom, btn=$('cta').querySelector('.btn').getBoundingClientRect().top;
     g.left=ox-$('whole').offsetLeft+'px'; g.top=oy+'px'; g.width=aw+'px'; g.height=ah+'px';
     const at=([a,b,c,d])=>`left:${a/16.72}%;top:${b/9.41}%;width:${(c-a)/16.72}%;height:${(d-b)/9.41}%`;
-    $('grow').innerHTML=`<svg viewBox="0 0 1672 941" preserveAspectRatio="none"><g id="cables" stroke-linecap="round">${PIECES.map(()=>`<g><path stroke="#1c2430" stroke-width="2.6" fill="none"/><path stroke="#b9c6d4" stroke-width="1.1" fill="none"/></g>`).join('')}</g></svg>`      // cables run behind the pieces; pieces overlap by .8 so no hairline shows
-      +PIECES.map(P=>`<div class="piece" style="${at(WING)};clip-path:polygon(${P.map(([x,y],j)=>`${((x+(j>1&&j<4?.8:0)-WING[0])/2.70).toFixed(2)}% ${((y+(j>2?.8:0)-WING[1])/2.46).toFixed(2)}%`).join(',')})"></div>`).join('')
-      +`<svg viewBox="0 0 1672 941" preserveAspectRatio="none"><g id="seams" fill="none" stroke="#ffe9a8" stroke-width="2.4" stroke-linejoin="round">${PIECES.map(P=>`<path d="M${P.map(q=>q.join(' ')).join('L')}Z"/>`).join('')}</g></svg><div id="wingFront" style="${at(FRONT)}"></div>`;
+    $('grow').innerHTML=`<canvas id="tiles" style="${at(AREA)}"></canvas><div id="wingFront" style="${at(FRONT)}"></div>`;
     // how far to move in, and where the text goes
     const fw=(FOCUS[2]-FOCUS[0])*k, fh=(FOCUS[3]-FOCUS[1])*k, sh=$('stage').offsetHeight; let S, fx, fy;
     if(phone){ pg.style.cssText='left:12px; right:12px;'; const top=H-ctaH-10-pg.offsetHeight; pg.style.top=top+'px'; const room=Math.min(top,ph)-head-14; S=Math.max(1,Math.min((W-34)/fw,room/fh)); fx=W*.47; fy=head+7+room/2; S=Math.max(S,(ph-fy)/(ph-oy-(FOCUS[1]+FOCUS[3])/2*k)); }   // move in enough to lift the wing clear of the panel
@@ -693,20 +691,47 @@
       pg.style.cssText=`left:${left}px; width:${pw}px;`; pg.style.top=Math.max(head+12,Math.min(btn-14-pg.offsetHeight,fy-pg.offsetHeight*.5))+'px'; }
     const L=$('whole').offsetLeft, ww=$('whole').offsetWidth, cx=ox+(FOCUS[0]+FOCUS[2])/2*k, cy=oy+(FOCUS[1]+FOCUS[3])/2*k, hh=phone?ph:sh;
     const tx=Math.max(W-(L+ww)*S,Math.min(-L*S,fx-cx*S)), ty=Math.max(hh-hh*S,Math.min(0,fy-cy*S));              // never show past the edge of the picture
-    Z={S,tx,ty,L,k,oy,hg:pg.offsetTop+pg.offsetHeight+30};
+    Z={S,tx,ty,L,k,oy,hg:pg.offsetTop+pg.offsetHeight+30}; makeTiles();
+  }
+  // Prepare the two faces: A = the picture as it is, B = the picture with the new work. The two people and the display are
+  // lifted out of both, because they stand in front and must not turn with the tiles.
+  function makeTiles(){
+    Z.A=null; if(!pics.every(i=>i.complete&&i.naturalWidth)) return;
+    const [hero,grown,front]=pics, w=AREA[2]-AREA[0], hh=AREA[3]-AREA[1], R=Math.min(phone?3.2:4,Z.k*Z.S*Math.min(2,devicePixelRatio||1)), cv=$('tiles'); cv.width=Math.round(w*R); cv.height=Math.round(hh*R);
+    const face=after=>{ const c=document.createElement('canvas'); c.width=cv.width; c.height=cv.height; const g=c.getContext('2d'); g.setTransform(cv.width/w,0,0,cv.height/hh,0,0); g.translate(-AREA[0],-AREA[1]);
+      const put=(i,b)=>g.drawImage(i,b[0],b[1],b[2]-b[0],b[3]-b[1]);
+      g.drawImage(hero,0,0,1672,941); g.globalCompositeOperation='destination-out'; put(front,FRONT); put(front,FRONT);
+      g.globalCompositeOperation='destination-over'; put(grown,WING); g.fillStyle='#8a5426'; g.fillRect(0,0,1672,941);
+      g.globalCompositeOperation='source-over'; if(after) put(grown,WING); return c; };
+    Z.A=face(false); Z.B=face(true);
+    const [nx,ny]=GRID[phone?'p':'d'], tw=w/nx, th=hh/ny; Z.T=[]; Z.tw=tw; Z.th=th;
+    for(let x=0;x<nx;x++) for(let y=0;y<ny;y++){ if(AREA[1]+(y+1)*th<along(AREA[0]+x*tw,ROOF)) continue;
+      Z.T.push({x:x*tw,y:y*th,wait:(x+(ny-1-y)*.62+((x*7+y*5)%4)*.16)/(nx-1+(ny-1)*.62+.48)}); }            // left to right, and from the ground up
+  }
+  function drawTiles(p){
+    const cv=$('tiles'), g=cv.getContext('2d'); g.setTransform(1,0,0,1,0,0); g.clearRect(0,0,cv.width,cv.height); if(!Z.A) return;
+    const fx=cv.width/(AREA[2]-AREA[0]), fy=cv.height/(AREA[3]-AREA[1]), w=Z.tw*fx, hh=Z.th*fy, line=Math.max(1,w*.022), grown=pics[1], gx=grown.naturalWidth/(WING[2]-WING[0]), gy=grown.naturalHeight/(WING[3]-WING[1]);
+    const SPAN=.27, T0=.14, T1=.80-SPAN, seen=Math.max(0,Math.min(1,(p-.05)/.11)), N=10, turning=[];
+    for(const t of Z.T){ const X=t.x*fx, Y=t.y*fy, q=Math.max(0,Math.min(1,(p-T0-t.wait*(T1-T0))/SPAN));
+      if(q>=1){ const y0=Math.max(t.y,WING[1]-AREA[1]), y1=t.y+Z.th; if(y1>y0){ const sy=(y0+AREA[1]-WING[1])*gy; g.drawImage(grown,t.x*gx,sy,Z.tw*gx,Math.min((y1-y0)*gy,grown.naturalHeight-sy),X,y0*fy,w,(y1-y0)*fy); } }
+      if(q>0&&q<1){ turning.push([t,X,Y,q]); continue; }
+      const after=q>=1?Math.max(0,1-(p-T0-t.wait*(T1-T0)-SPAN)/.09):1, a=seen*after;                                  // joints show just before the wave and close up after it
+      if(a>0){ g.strokeStyle=`rgba(8,12,20,${.55*a})`; g.lineWidth=line; g.strokeRect(X,Y,w,hh); g.strokeStyle=`rgba(236,201,136,${.35*a})`; g.lineWidth=line*.5; g.strokeRect(X+line,Y+line,w-2*line,hh-2*line); } }
+    for(const [,X,Y] of turning){ g.fillStyle='#080c14'; g.fillRect(X,Y,w,hh); g.fillStyle='#1b2534'; g.fillRect(X+line*2,Y+line*2,w-line*4,hh-line*4);                // the slot behind, with its axle
+      const b=g.createLinearGradient(X+w*.45,0,X+w*.55,0); b.addColorStop(0,'#2a3340'); b.addColorStop(.4,'#b9c6d4'); b.addColorStop(1,'#2a3340'); g.fillStyle=b; g.fillRect(X+w*.45,Y,w*.10,hh); }
+    for(const [,X,Y,q] of turning){ const e=q<.5?2*q*q:1-Math.pow(-2*q+2,2)/2, th=e*Math.PI, c=Math.cos(th), s=Math.sin(th), back=c<0, pic=back?Z.B:Z.A, D=2.6, mx=X+w/2, my=Y+hh/2;
+      const P=d=>{ const z=1/(1-d*s/D*(1)); return [mx+d*c*z*w,z]; };                         // d runs -.5 to .5 across the tile
+      for(let i=0;i<N;i++){ const d0=-.5+i/N, d1=d0+1/N, [a,za]=P(d0), [b,zb]=P(d1), z=(za+zb)/2, u=back?.5-d1:d0+.5, L=Math.min(a,b), ww=Math.abs(b-a); g.drawImage(pic,X+u*w,Y,w/N,hh,L-.3,my-hh/2*z,ww+.6,hh*z); }
+      const [a,za]=P(-.5), [b,zb]=P(.5), quad=()=>{ g.beginPath(); g.moveTo(a,my-hh/2*za); g.lineTo(b,my-hh/2*zb); g.lineTo(b,my+hh/2*zb); g.lineTo(a,my+hh/2*za); g.closePath(); };
+      quad(); g.fillStyle=back?`rgba(255,236,180,${.38*s*s})`:`rgba(5,9,18,${.55*s})`; g.fill(); g.strokeStyle='#a87536'; g.lineWidth=line*1.3; g.stroke();
+      const ew=w*.07*s, em=g.createLinearGradient(b-ew/2,0,b+ew/2,0); em.addColorStop(0,'#5d3d17'); em.addColorStop(.45,'#f6dc9c'); em.addColorStop(1,'#73501f'); g.fillStyle=em; g.fillRect(b-ew/2,my-hh/2*zb,ew,hh*zb); }      // metal edge
   }
   function poseGrow(p){                        // p: 0 = as painted, 1 = framed area finished and new framing up
     const on=p>0, w=$('whole').style; document.querySelectorAll('.gr').forEach(e=>e.classList.toggle('on',on)); w.willChange=p===1?'auto':''; if(!on){ w.transformOrigin=''; return; }
     const u=ease(Math.min(1,p/.34)), s=1+(Z.S-1)*u, pl=Math.max(0,Math.min(1,(p-.76)/.24)), pg=$('plateG');
     w.transformOrigin='0 0'; w.transform=`translate(${Z.tx*u+Z.L*(s-1)}px,${Z.ty*u}px) scale(${s})`;
     $('shadeG').style.opacity=u;
-    const el=$('grow').querySelectorAll('.piece'), ca=$('cables').children, se=$('seams').children, HIGH=330;
-    PIECES.forEach((P,i)=>{ const q=Math.max(0,Math.min(1,(p-.20-i*.052)/.17)), after=Math.max(0,Math.min(1,(p-.20-i*.052-.17)/.07)), land=q>=1;
-      const y=-HIGH*Math.pow(1-q,2.4);                                        // lowered quickly, then eased into place
-      el[i].style.transform=`translateY(${y*Z.k}px)`; el[i].style.visibility=q>0?'visible':'hidden';
-      const a=P[0][0]+14, b=P[2][0]-(P[2][0]===COLS[3]?44:14), ya=along(a,P.slice(0,3))+y, yb=along(b,P.slice(0,3))+y, m=(a+b)/2, hook=Math.min(ya,yb)-26-after*420, d=`M${m} ${-200}V${hook}M${m} ${hook}L${a} ${ya-after*420}M${m} ${hook}L${b} ${yb-after*420}`;
-      ca[i].style.display=q>0&&after<1?'':'none'; [...ca[i].children].forEach(c=>c.setAttribute('d',d));
-      se[i].style.opacity=land?Math.max(0,1-(p-.20-i*.052-.17)/.09):0; });
+    drawTiles(p);
     pg.style.visibility=pl>0?'visible':'hidden';
     if(phone) pg.style.transform=`perspective(1500px) rotateX(${(1-ease(pl))*-92}deg)`; else pg.style.transform=`translateY(${-Z.hg*Math.pow(1-pl,2.6)}px)`;   // desktop: lowered on the same kind of cables
   }
